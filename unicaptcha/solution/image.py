@@ -1,4 +1,4 @@
-"""Image solution kind base (ADR-0035)."""
+"""Image solution kind base."""
 
 from __future__ import annotations
 

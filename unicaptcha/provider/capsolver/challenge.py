@@ -1,4 +1,4 @@
-"""Concrete Capsolver challenges (ADR-0006, ADR-0076 Capsolver table).
+"""Concrete Capsolver challenges.
 
 Capsolver's official SDK is dict-driven (no task classes); field mapping
 here follows the live docs (2026) and the SDK's ``SUPPORT_TASK_TYPE`` list.
@@ -33,7 +33,7 @@ from unicaptcha.types import Proxy
 
 @dataclass(frozen=True, slots=True)
 class CapsolverImageChallenge(ImageChallenge):
-    """OCR image task. Returns its result inline (instant, ADR-0075);
+    """OCR image task. Returns its result inline (instant);
     proxyless — recognition tasks take no proxy."""
 
     module: str | None = field(kw_only=True, default=None)
@@ -100,7 +100,7 @@ class CapsolverGeeTestV3Challenge(GeeTestV3Challenge):
 @dataclass(frozen=True, slots=True)
 class CapsolverGeeTestV4Challenge(GeeTestV4Challenge):
     """GeeTest v4 — supported by current Capsolver docs (``captchaId`` +
-    ``riskType`` top-level; the ADR-0076 exclusion was SDK-stale)."""
+    ``riskType`` top-level; the earlier exclusion was SDK-stale)."""
 
     risk_type: str | None = field(kw_only=True, default=None)
     api_server: str | None = field(kw_only=True, default=None)

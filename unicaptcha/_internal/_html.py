@@ -1,4 +1,4 @@
-"""Stdlib HTML + inline-JS scanning for auto-mode detection (ADR-0077).
+"""Stdlib HTML + inline-JS scanning for auto-mode detection.
 
 Deliberately dependency-free: one ``re`` pass walks the raw HTML left to
 right, so widget markup (``<div class="g-recaptcha">`` ...) and inline

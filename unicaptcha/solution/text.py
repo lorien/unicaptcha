@@ -1,4 +1,4 @@
-"""Text solution kind base (ADR-0035)."""
+"""Text solution kind base."""
 
 from __future__ import annotations
 

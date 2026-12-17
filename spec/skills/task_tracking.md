@@ -28,7 +28,7 @@ are one-off work handled outside the plan and reported via
 
 - Add a `## {title}` record to plan.md, followed by `Status: new`, a
   `Priority: 0` line, the task body, and an optional `References:` line
-  naming relevant ADRs.
+  naming relevant spec docs and reports.
 - Append it at the end of plan.md; the owner edits `Priority:` values to
   set priority (no physical reordering needed).
 

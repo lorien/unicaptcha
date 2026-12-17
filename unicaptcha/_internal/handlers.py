@@ -1,4 +1,4 @@
-"""``on_event`` handler validation and dispatch (ADR-0018, ADR-0044).
+"""``on_event`` handler validation and dispatch.
 
 Clients attach handlers at construction and per call; the resolution
 (``call handler if not None else client handler``) is a one-liner clients
@@ -49,7 +49,7 @@ def check_sync_handler(
 
 
 def emit_sync(handler: SyncEventHandler | None, event: TaskEvent) -> None:
-    """Call a sync handler inline (ADR-0018).
+    """Call a sync handler inline.
 
     An awaitable returned by a pathological wrapper is logged at WARNING
     and discarded; handler exceptions propagate raw.

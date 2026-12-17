@@ -1,4 +1,4 @@
-"""Reference third-party adapter contract tests (ADR-0046, task 15).
+"""Reference third-party adapter contract tests (task 15).
 
 ``tests/_myservice.py`` implements the public adapter SDK exactly as an
 external author would; these tests prove it works through the real engine
@@ -39,7 +39,7 @@ def _j(**data: object) -> bytes:
 
 
 def test_reference_adapter_never_imports_internal() -> None:
-    """ADR-0046: the reference adapter is written as an external author
+    """The reference adapter is written as an external author
     would be — public imports only. If it ever imports ``_internal``,
     internal refactors could silently break third-party adapters."""
     source = Path(__file__).parent / "_myservice.py"

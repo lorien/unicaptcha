@@ -1,4 +1,4 @@
-"""The universal multi-provider client (ADR-0005, ADR-0062, ADR-0064).
+"""The universal multi-provider client.
 
 ``Solver`` / ``AsyncSolver`` register adapters (keyed by their provider
 string), dispatch challenges to them, and delegate execution to the internal
@@ -258,7 +258,7 @@ class Solver:
         retry: RetryConfig | None = None,
         on_event: SyncEventHandler | None = None,
     ) -> AutoSolveResult:
-        """Detect and solve the first captcha in ``html`` (ADR-0077).
+        """Detect and solve the first captcha in ``html``.
 
         Raises ``NoCaptchaDetectedError`` when the page has no supported
         captcha. Pages with several captchas use ``detect()`` + ``solve()``
@@ -517,7 +517,7 @@ class AsyncSolver:
         retry: RetryConfig | None = None,
         on_event: AsyncEventHandler | None = None,
     ) -> AutoSolveResult:
-        """Detect and solve the first captcha in ``html`` (ADR-0077).
+        """Detect and solve the first captcha in ``html``.
 
         Raises ``NoCaptchaDetectedError`` when the page has no supported
         captcha. Pages with several captchas use ``detect()`` + ``solve()``

@@ -1,4 +1,4 @@
-"""Universal-client routing (ADR-0064, ADR-0012, ADR-0045).
+"""Universal-client routing.
 
 Dispatch a challenge to its adapter, upcasting kind-base instances to the
 adapter's concrete class before payload building. Raises pre-flight errors
@@ -47,7 +47,7 @@ KIND_BASES = frozenset(
 
 
 def uniform_choice(candidates: Iterable[BaseAdapter]) -> BaseAdapter:
-    """Uniform random selection (ADR-0064). Module hook: tests monkeypatch
+    """Uniform random selection. Module hook: tests monkeypatch
     this for deterministic provider picks."""
     return random.choice(list(candidates))
 
@@ -70,7 +70,7 @@ def concrete_member(
 def _upcast(
     challenge: BaseChallenge, concrete_cls: type[BaseChallenge]
 ) -> BaseChallenge:
-    """Construct the concrete class from the universal fields (ADR-0064)."""
+    """Construct the concrete class from the universal fields."""
     kwargs = {
         f.name: getattr(challenge, f.name)
         for f in fields(type(challenge))
@@ -82,7 +82,7 @@ def _upcast(
 def apply_default_proxy(
     challenge: BaseChallenge, default_proxy: Proxy | None
 ) -> BaseChallenge:
-    """Apply the client-level default proxy when applicable (ADR-0012):
+    """Apply the client-level default proxy when applicable:
     only proxy-capable concrete challenges (a ``proxy`` field), and only
     when the challenge does not carry its own."""
     if default_proxy is None:

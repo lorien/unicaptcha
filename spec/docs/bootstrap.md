@@ -55,7 +55,7 @@ remote can't drift apart.
   shared helpers directly (e.g. `guard_abstract` in `_internal/taxonomy.py`).
 - **ruff format ignores `.md`**: `[tool.ruff.format] exclude = ["*.md",
   "*.markdown"]` — ruff 0.11+ would otherwise reformat the code blocks
-  inside ADR/README markdown, destroying their alignment.
+  inside documentation markdown, destroying their alignment.
 
 ## Scope
 

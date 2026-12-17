@@ -1,6 +1,6 @@
 """The 2Captcha adapter (modern JSON API, ``createTask``/``getTaskResult``).
 
-Pure translation unit (ADR-0041): challenge → request payload, response
+Pure translation unit: challenge → request payload, response
 bytes → typed objects, provider error codes → the library error hierarchy.
 Field mapping follows architecture §2 as amended by live API verification
 (``minLength``/``maxLength`` wire names; GeeTest v4 via ``version`` +
@@ -50,7 +50,7 @@ class TwoCaptchaAdapter(AntiCaptchaCompatAdapterBase):
 
     provider: ClassVar[str] = "twocaptcha"
     json_provider: ClassVar[str] = "2captcha"
-    #: ADR-0072 project affiliate id (2Captcha/RuCaptcha catalog).
+    #: Project affiliate id (2Captcha/RuCaptcha catalog).
     project_soft_id: ClassVar[int | None] = 5859
     #: The RuCaptcha mirror (same protocol) bills in rubles; 2Captcha's
     #: canonical host falls through to the ``USD`` class default.
@@ -266,7 +266,7 @@ class TwoCaptchaAdapter(AntiCaptchaCompatAdapterBase):
         task.update(self._proxy_fields(ch.proxy))
         return task
 
-    # -- report pairs (ADR-0068; modern /reportCorrect|reportIncorrect) ----
+    # -- report pairs (modern /reportCorrect|reportIncorrect) ----
 
     def report_bad_supported(self, challenge_type: type[BaseChallenge]) -> bool:
         return True
@@ -333,7 +333,7 @@ class TwoCaptchaAdapter(AntiCaptchaCompatAdapterBase):
             # The submitted kind is authoritative: 2Captcha's documented
             # reCAPTCHA v2 and v3 solution shapes are identical
             # (`gRecaptchaResponse` + `token`), so keys cannot tell them
-            # apart (ADR-0079).
+            # apart.
             return TwoCaptchaRecaptchaV2Solution(str(g_response or token or ""))
         if wants_v3 or "score" in solution or (g_response and token):
             # Live-verified (fidelity pass 2026-08-28): the v3 solution

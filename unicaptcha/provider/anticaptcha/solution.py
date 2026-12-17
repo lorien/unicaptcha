@@ -1,4 +1,4 @@
-"""Concrete Anti-Captcha solutions (ADR-0035, ADR-0056).
+"""Concrete Anti-Captcha solutions.
 
 Every solve returns a concrete subclass; the kind bases stay
 non-instantiable. Token kinds that Anti-Captcha answers with worker

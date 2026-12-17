@@ -1,4 +1,4 @@
-"""Full-jitter exponential backoff (ADR-0011)."""
+"""Full-jitter exponential backoff."""
 
 from __future__ import annotations
 

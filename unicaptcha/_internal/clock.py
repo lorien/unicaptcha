@@ -1,6 +1,6 @@
-"""Injectable clock/sleep seam for deterministic timing tests (ADR-0033,
-architecture.md §10). The engine reads monotonic time for budgets/elapsed and
-wall-clock for timestamps through this seam; task 16 injects a fake clock."""
+"""Injectable clock/sleep seam for deterministic timing tests (architecture.md
+§10). The engine reads monotonic time for budgets/elapsed and wall-clock for
+timestamps through this seam; task 16 injects a fake clock."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from typing import Protocol
 
 
 class Clock(Protocol):
-    """The injectable clock/sleep seam (ADR-0033, architecture.md §10).
+    """The injectable clock/sleep seam (architecture.md §10).
 
     ``monotonic``/``wallclock`` drive budgets/elapsed/timestamps for both
     engines; ``sleep`` is the blocking wait used by the sync engine for

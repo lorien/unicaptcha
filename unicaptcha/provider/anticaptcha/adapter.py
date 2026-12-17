@@ -1,11 +1,11 @@
 """The Anti-Captcha adapter (``createTask``/``getTaskResult`` JSON API).
 
-Pure translation unit (ADR-0041): challenge → request payload, response
+Pure translation unit: challenge → request payload, response
 bytes → typed objects, provider error codes → the library error hierarchy.
 Field mapping per architecture §2 as verified against the official SDK
 clone (`var/vendor/repo/anticaptcha-python`, task-12 cross-check).
 
-Proxy rule (ADR-0076 / ADR-0012): Anti-Captcha accepts IP addresses only;
+Proxy rule: Anti-Captcha accepts IP addresses only;
 this adapter validates the literal pre-flight and raises
 ``InvalidChallengeError`` for hostnames — engine-side hostname→IP
 resolution is deferred (deferred.md item 22 follow-up).
@@ -91,7 +91,7 @@ class AntiCaptchaAdapter(AntiCaptchaCompatAdapterBase):
 
     def _proxy_fields(self, proxy: Proxy | None) -> dict[str, Any]:
         """Serialize the five-field proxy block. Anti-Captcha accepts IP
-        addresses only (ADR-0076); hostnames are rejected here — pure code,
+        addresses only; hostnames are rejected here — pure code,
         no DNS resolution."""
         if proxy is None:
             return {}

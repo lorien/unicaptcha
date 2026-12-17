@@ -2,7 +2,7 @@
 
 How to cut a release: what must agree before a `v*` tag, the one-time
 PyPI setup, the per-release steps, and what CI enforces. The consistency
-guards (ADR-0021, ADR-0022) make a drifted release unpublishable.
+guards make a drifted release unpublishable.
 
 ## The consistency rule
 

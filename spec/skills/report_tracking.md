@@ -26,7 +26,7 @@ then what was done, then the suggestions:
   with `Status: done`, moved here verbatim when the task finished. The
   plan-time `Priority:` line is dropped (not part of the archived record).
 - `### Done` — a brief list of things done during the work on the task.
-- `### Spec/ADR amendments` — spec/doc/ADR changes suggested.
+- `### Spec amendments` — spec/doc changes suggested.
 - `### Future-task notes` — reminders for work that later tasks must do.
 - `### Tooling/process` — environment, toolchain, or workflow learnings.
 

@@ -1,4 +1,4 @@
-"""reCAPTCHA v2 challenge kind base (ADR-0048, ADR-0064, ADR-0070)."""
+"""reCAPTCHA v2 challenge kind base."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ from unicaptcha.solution.recaptcha_v2 import RecaptchaV2Solution
 
 @dataclass(frozen=True, slots=True)
 class RecaptchaV2Challenge(BaseChallenge):
-    """reCAPTCHA v2 (checkbox/invisible) captcha (ADR-0066 call style)."""
+    """reCAPTCHA v2 (checkbox/invisible) captcha (call style)."""
 
     sitekey: str = field(kw_only=True)
     pageurl: str = field(kw_only=True)

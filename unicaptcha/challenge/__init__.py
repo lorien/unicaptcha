@@ -1,4 +1,4 @@
-"""Abstract challenge kind bases (ADR-0048, ADR-0064)."""
+"""Abstract challenge kind bases."""
 
 from unicaptcha.challenge.base import BaseChallenge
 from unicaptcha.challenge.funcaptcha import FunCaptchaChallenge

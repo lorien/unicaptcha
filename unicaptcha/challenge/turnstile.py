@@ -1,4 +1,4 @@
-"""Cloudflare Turnstile challenge kind base (ADR-0074)."""
+"""Cloudflare Turnstile challenge kind base."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from unicaptcha.solution.turnstile import TurnstileSolution
 
 @dataclass(frozen=True, slots=True)
 class TurnstileChallenge(BaseChallenge):
-    """Cloudflare Turnstile challenge (ADR-0066 call style)."""
+    """Cloudflare Turnstile challenge (call style)."""
 
     sitekey: str = field(kw_only=True)
     pageurl: str = field(kw_only=True)

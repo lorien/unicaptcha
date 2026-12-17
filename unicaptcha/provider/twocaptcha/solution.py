@@ -1,4 +1,4 @@
-"""Concrete 2Captcha solutions (ADR-0035, ADR-0056).
+"""Concrete 2Captcha solutions.
 
 Every solve returns a concrete subclass; the kind bases stay
 non-instantiable. Subclasses add no fields — 2Captcha's answer shapes map

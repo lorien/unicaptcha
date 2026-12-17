@@ -1,4 +1,4 @@
-"""Concrete 2Captcha challenges (ADR-0006, ADR-0076 2Captcha table).
+"""Concrete 2Captcha challenges.
 
 Universal kind-base fields are inherited; the classes below add only the
 provider-specific keyword-only extras serialized into ``createTask``
@@ -34,7 +34,7 @@ from unicaptcha.types import Proxy
 
 @dataclass(frozen=True, slots=True)
 class TwoCaptchaImageChallenge(ImageChallenge):
-    """Image captcha with 2Captcha's solving hints (ADR-0076)."""
+    """Image captcha with 2Captcha's solving hints."""
 
     phrase: bool = field(kw_only=True, default=False)
     case: bool = field(kw_only=True, default=False)
@@ -105,7 +105,7 @@ class TwoCaptchaHCaptchaChallenge(HCaptchaChallenge):
 
 @dataclass(frozen=True, slots=True)
 class TwoCaptchaFunCaptchaChallenge(FunCaptchaChallenge):
-    """Arkose Labs FunCaptcha extras (ADR-0076: data blob + subdomain)."""
+    """Arkose Labs FunCaptcha extras (data blob + subdomain)."""
 
     data: str | None = field(kw_only=True, default=None)
     service_url: str | None = field(kw_only=True, default=None)

@@ -1,4 +1,4 @@
-"""Safe repr helpers implementing the repr policy (ADR-0034).
+"""Safe repr helpers implementing the repr policy.
 
 Bytes fields render as ``<N bytes>`` stubs; solution tokens/text render as
 ``***abcd`` (last 4 chars). Public model reprs in ``unicaptcha.types`` use

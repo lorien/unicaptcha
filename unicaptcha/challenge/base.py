@@ -1,7 +1,7 @@
-"""Challenge taxonomy root (ADR-0048).
+"""Challenge taxonomy root.
 
 ``BaseChallenge`` is the public abstract root, open for custom kinds; the
-nine kind bases are instantiable (ADR-0064) and carry the universal fields
+nine kind bases are instantiable and carry the universal fields
 plus the challenge->solution type link.
 """
 
@@ -14,8 +14,8 @@ from dataclasses import dataclass
 class BaseChallenge:
     """Public abstract root of the challenge taxonomy.
 
-    Never instantiated directly; custom-kind authors subclass this root
-    (ADR-0048). The kind bases are instantiable and carry universal fields.
+    Never instantiated directly; custom-kind authors subclass this root.
+    The kind bases are instantiable and carry universal fields.
     """
 
     def __post_init__(self) -> None:

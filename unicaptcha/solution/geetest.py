@@ -1,4 +1,4 @@
-"""GeeTest v3/v4 solution kind bases (ADR-0035, ADR-0070)."""
+"""GeeTest v3/v4 solution kind bases."""
 
 from __future__ import annotations
 

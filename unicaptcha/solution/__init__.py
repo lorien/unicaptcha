@@ -1,4 +1,4 @@
-"""Abstract solution kind bases (ADR-0035, ADR-0056)."""
+"""Abstract solution kind bases."""
 
 from unicaptcha.solution.base import BaseSolution
 from unicaptcha.solution.funcaptcha import FunCaptchaSolution

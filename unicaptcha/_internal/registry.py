@@ -1,10 +1,10 @@
-"""Abandoned-task registry (ADR-0038, ADR-0060).
+"""Abandoned-task registry.
 
 Bounded, append-only, thread-safe; per-client best-effort advisory.
 Entries are added at submission acceptance and removed on successful
 delivery or when a same-client status query reaches a terminal state.
 Mutations are synchronous (no awaits) so they are safe during
-cancellation unwinding (ADR-0016). Survives close (ADR-0033).
+cancellation unwinding. Survives close.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
-"""Per-kind timing defaults and the config resolution chain (ADR-0030,
-ADR-0043). The engine resolves ``per-call -> client -> kind-default ->
-generic fallback`` field-wise via ``merge_configs``; the resolved result is
+"""Per-kind timing defaults and the config resolution chain. The engine
+resolves ``per-call -> client -> kind-default -> generic fallback`` field-wise
+via ``merge_configs``; the resolved result is
 concrete (no ``None`` fields) so the loops use plain floats/ints.
 """
 
@@ -87,7 +87,7 @@ class ResolvedRetry:
         )
 
 
-# ADR-0030: reCAPTCHA-class 15/5/120, image 5/2/30, text 5/2/120
+# reCAPTCHA-class 15/5/120, image 5/2/30, text 5/2/120
 # (human-answered; 30 s expired twice on real workers), FunCaptcha/GeeTest
 # 10/3/180, Turnstile 5/3/120 (delay/interval/total).
 _KIND_TIMINGS: Mapping[type[BaseChallenge], KindTiming] = {
@@ -106,7 +106,7 @@ GENERIC_TIMING = KindTiming(10.0, 5.0, 120.0)
 
 
 def kind_of(challenge: BaseChallenge) -> type[BaseChallenge] | None:
-    """The challenge's kind base, derived via MRO inspection (ADR-0048)."""
+    """The challenge's kind base, derived via MRO inspection."""
     for cls in type(challenge).__mro__:
         if cls in _KIND_TIMINGS:
             return cls
@@ -131,7 +131,7 @@ def resolve_time(
     client: TimeConfig | None,
     per_call: TimeConfig | None,
 ) -> ResolvedTime:
-    """Resolve the concrete solve-timeline config (ADR-0043 chain)."""
+    """Resolve the concrete solve-timeline config (chain)."""
     kind = kind_of(challenge)
     timing = _KIND_TIMINGS[kind] if kind is not None else GENERIC_TIMING
     base = TimeConfig(

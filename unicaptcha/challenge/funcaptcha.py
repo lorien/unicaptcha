@@ -1,4 +1,4 @@
-"""FunCaptcha challenge kind base (ADR-0048, ADR-0064, ADR-0070)."""
+"""FunCaptcha challenge kind base."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from unicaptcha.solution.funcaptcha import FunCaptchaSolution
 
 @dataclass(frozen=True, slots=True)
 class FunCaptchaChallenge(BaseChallenge):
-    """Arkose Labs FunCaptcha challenge (ADR-0066 call style)."""
+    """Arkose Labs FunCaptcha challenge (call style)."""
 
     public_key: str = field(kw_only=True)
     pageurl: str = field(kw_only=True)

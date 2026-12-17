@@ -1,4 +1,4 @@
-"""Text challenge kind base (ADR-0048, ADR-0064)."""
+"""Text challenge kind base."""
 
 from __future__ import annotations
 

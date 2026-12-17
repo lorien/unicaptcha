@@ -5,14 +5,14 @@ adapter level; this suite locks the **wire contract** through the real
 ``Solver``/``AsyncSolver`` over respx:
 
 - exact outgoing URL + JSON payload per kind x provider, against the
-  ADR-0076 field tables (architecture.md section 2),
-- referral embedding (ADR-0072),
-- proxy / worker-context serialization (ADR-0012, ADR-0069),
+  field tables (architecture.md section 2),
+- referral embedding,
+- proxy / worker-context serialization,
 - response parsing at transport level: ``SubmitAccepted`` incl. the
-  instant fast path (ADR-0075), the ``ParsedTask`` state machine
-  (ADR-0058), balance, report bad/good (ADR-0068), malformed bodies ->
-  ``ProviderError`` with ``raw_response`` and chained cause (ADR-0040),
-- error mapping and the support matrix (ADR-0009, ADR-0057).
+  instant fast path, the ``ParsedTask`` state machine,
+  balance, report bad/good, malformed bodies ->
+  ``ProviderError`` with ``raw_response`` and chained cause,
+- error mapping and the support matrix.
 """
 
 import json
@@ -111,9 +111,9 @@ def _submit_once(adapter, challenge) -> httpx.Request:
 
 # -- golden payload matrix ---------------------------------------------------
 #
-# One case per kind x provider. Expected payloads follow the ADR-0076 field
+# One case per kind x provider. Expected payloads follow the architecture field
 # tables (architecture.md section 2); adapters use the default constructor,
-# which embeds ADR-0072's registered 2Captcha/RuCaptcha ``soft_id`` 5859
+# which embeds the registered 2Captcha/RuCaptcha ``soft_id`` 5859
 # (other providers have no registered id yet, so no ``softId``).
 
 GOLDEN_CASES: list[tuple[str, object, object, str, dict[str, object]]] = [
@@ -627,7 +627,7 @@ def test_golden_submit_wire_payload(case: tuple[object, ...]) -> None:
     assert _body(request) == expected
 
 
-# -- referral embedding (ADR-0072) ------------------------------------------
+# -- referral embedding ------------------------------------------
 
 SOFT_ID_CASES: list[tuple[str, object, object, dict[str, object]]] = [
     (
@@ -674,7 +674,7 @@ def test_referral_false_embeds_nothing_twocaptcha() -> None:
 
 
 def test_referral_true_embeds_project_soft_id() -> None:
-    # ADR-0072: the default ``referral=True`` embeds the project's
+    # The default ``referral=True`` embeds the project's
     # registered 2Captcha/RuCaptcha soft_id.
     request = _submit_once(
         TwoCaptchaAdapter("test-key"),
@@ -706,7 +706,7 @@ def test_myservice_referral_string_embeds_soft_id() -> None:
     }
 
 
-# -- proxy / worker-context serialization (ADR-0012, ADR-0069) -------------
+# -- proxy / worker-context serialization -------------
 
 
 def test_twocaptcha_v2_proxy_and_worker_context_wire() -> None:
@@ -791,7 +791,7 @@ def test_capmonster_worker_context_proxyless_wire() -> None:
         "userAgent": "UA",
         "cookies": "a=1",
     }
-    # ADR-0012/0076: CapMonster is proxyless — no proxy fields may exist.
+    # CapMonster is proxyless — no proxy fields may exist.
     for absent in ("proxyType", "proxyAddress", "proxyPort"):
         assert absent not in task
 
@@ -820,7 +820,7 @@ def test_capsolver_v2_proxy_with_credentials_wire() -> None:
     }
 
 
-# -- provider extras -> wire names (ADR-0076 field tables) ------------------
+# -- provider extras -> wire names (field tables) ------------------
 
 
 def test_twocaptcha_image_extras_and_language_pool() -> None:
@@ -994,8 +994,8 @@ def test_capsolver_image_module() -> None:
 
 
 # -- response parsing at transport level ------------------------------------
-# ADR-0040 (malformed -> ProviderError with raw_response + cause), ADR-0058
-# (four-state ParsedTask), ADR-0075 (submit-ready fast path).
+# (malformed -> ProviderError with raw_response + cause),
+# (four-state ParsedTask), (submit-ready fast path).
 
 
 def test_solve_submit_then_poll_wire_round_trip(fast_time, fast_retry) -> None:
@@ -1065,7 +1065,7 @@ def test_instant_answer_fast_path_no_poll(fast_time, fast_retry) -> None:
         assert ticket.instant_answer is not None
         assert ticket.instant_answer.state is TaskStatus.READY
         assert result.solution.text == "44795sds"
-        # ADR-0075: no poll phase, no getTaskResult request.
+        # no poll phase, no getTaskResult request.
         assert not poll.called
 
 
@@ -1137,7 +1137,7 @@ def test_wrong_shape_body_provider_error() -> None:
             solver.submit(TwoCaptchaImageChallenge(b"png"))
     assert excinfo.value.raw_response == b"[1, 2]"
     # Valid JSON that is not an object: no parse cause to chain, but the
-    # verbatim body is preserved (ADR-0040).
+    # verbatim body is preserved.
     assert excinfo.value.__cause__ is None
 
 
@@ -1229,7 +1229,7 @@ def test_wait_ref_polls_with_task_id_payload(fast_time, fast_retry) -> None:
     assert status.status is TaskStatus.READY
 
 
-# -- error mapping at transport level (ADR-0009) ----------------------------
+# -- error mapping at transport level ----------------------------
 
 SUBMIT_ERROR_CASES: list[tuple[str, object, object, str, type[BaseException]]] = [
     (
@@ -1325,7 +1325,7 @@ def test_balance_zero_raises_insufficient(case: tuple[object, ...]) -> None:
             solver.get_balance(adapter.provider)
 
 
-# -- support matrix (ADR-0057, ADR-0068) ------------------------------------
+# -- support matrix ------------------------------------
 
 
 @pytest.mark.parametrize("provider", ["capmonster", "capsolver"])

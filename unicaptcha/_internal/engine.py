@@ -1,6 +1,6 @@
-"""Internal synchronous TaskEngine (ADR-0010/0011/0018/0030/0050/0058/0067/
-0075). The client (task 10) resolves routing and passes the adapter per
-call; this engine executes submit -> poll -> result on a given adapter."""
+"""Internal synchronous TaskEngine. The client (task 10) resolves routing
+and passes the adapter per call; this engine executes submit -> poll -> result
+on a given adapter."""
 
 from __future__ import annotations
 
@@ -55,8 +55,8 @@ _R = TypeVar("_R")
 
 
 class TaskEngine(Generic[_T]):
-    """Synchronous engine. Real blocking (ADR-0003); sleeps honor the
-    shutdown event so ``close()`` wakes blocked solves (ADR-0033)."""
+    """Synchronous engine. Real blocking; sleeps honor the
+    shutdown event so ``close()`` wakes blocked solves."""
 
     def __init__(
         self,
@@ -79,7 +79,7 @@ class TaskEngine(Generic[_T]):
 
     def close(self) -> None:
         """Idempotent: wake blocked solves at their next checkpoint, close
-        the transport if library-owned. The registry survives (ADR-0033)."""
+        the transport if library-owned. The registry survives."""
         self._shutdown.set()
         self._transport.close()
 
@@ -88,7 +88,7 @@ class TaskEngine(Generic[_T]):
 
     def _sleep(self, seconds: float) -> None:
         """Sleep via the injectable clock, in bounded slices so ``close()``
-        wakes a blocked solve at its next checkpoint (ADR-0033)."""
+        wakes a blocked solve at its next checkpoint."""
         if seconds <= 0:
             return
         deadline = self._clock.monotonic() + seconds
@@ -185,12 +185,11 @@ class TaskEngine(Generic[_T]):
         start: float,
         parse: Callable[[bytes], _R],
     ) -> _R:
-        """POST with the submit-phase retry policy (ADR-0011), then parse.
+        """POST with the submit-phase retry policy, then parse.
 
         Events (SUBMIT_REQUESTED/SUBMIT_FAILED) are emitted only when a
         handler is given; the aux operations pass ``None`` — they share the
-        retry policy but are eventless (ADR-0018 kinds are solve-lifecycle
-        only).
+        retry policy but are eventless (solve-lifecycle kinds only).
         """
         attempt = 0
         while True:
@@ -422,7 +421,7 @@ class TaskEngine(Generic[_T]):
                 min(timing.poll_interval, max(0.0, deadline - self._clock.monotonic()))
             )
 
-    # -- aux operations (ADR-0013, ADR-0050, ADR-0067) -------------------
+    # -- aux operations -------------------
 
     def wait_ref(
         self,
@@ -432,8 +431,8 @@ class TaskEngine(Generic[_T]):
         timeout: float | None = None,
     ) -> TaskStatusResult:
         """Poll until a terminal state or budget out; answers, never raises
-        on provider outcomes (PENDING result on exhaustion, ADR-0067).
-        Never applies a poll delay (ADR-0030)."""
+        on provider outcomes (PENDING result on exhaustion).
+        Never applies a poll delay."""
         self._check_open()
         total = timeout if timeout is not None else GENERIC_TIMING.total_timeout
         deadline = self._clock.monotonic() + total
@@ -463,7 +462,7 @@ class TaskEngine(Generic[_T]):
             self._sleep(min(interval, max(0.0, deadline - self._clock.monotonic())))
 
     def get_task_status(self, adapter: BaseAdapter, ref: TaskRef) -> TaskStatusResult:
-        """Single-shot status query; answers (ADR-0050)."""
+        """Single-shot status query; answers."""
         self._check_open()
         retry_cfg = resolve_retry(self._client_retry, None)
         url = join_url(adapter.base_url, adapter.endpoints.get_task_status)

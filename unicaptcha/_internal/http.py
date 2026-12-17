@@ -1,9 +1,9 @@
-"""Internal HTTP transport (ADR-0024, ADR-0026, ADR-0049).
+"""Internal HTTP transport.
 
 Transport-pure: executes one POST, returns ``(status, body)``, and raises
 ``NetworkError`` on transport faults. Retry/backoff and HTTP-status policy
 live in the engine (task 9), which classifies retryability via the chained
-httpx exception (pre-send vs after-send, ADR-0011).
+httpx exception (pre-send vs after-send).
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ _DEFAULT_REQUEST_TIMEOUT = 20.0
 
 
 def join_url(base_url: str, path: str) -> str:
-    """Join a provider base URL and an operation path (ADR-0073)."""
+    """Join a provider base URL and an operation path."""
     return base_url.rstrip("/") + path
 
 
@@ -39,7 +39,7 @@ class HttpTransport:
 
     Library-constructed (from ``network`` config or defaults) clients are
     owned and closed by ``close()``; a caller-injected ``network_client``
-    is never closed and never mutated (ADR-0024, ADR-0049).
+    is never closed and never mutated.
     """
 
     __slots__ = ("_client", "_owns_client", "_user_agent")

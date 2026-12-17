@@ -1,4 +1,4 @@
-"""FunCaptcha solution kind base (ADR-0035, ADR-0070)."""
+"""FunCaptcha solution kind base."""
 
 from __future__ import annotations
 

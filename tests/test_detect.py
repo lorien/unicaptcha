@@ -1,4 +1,4 @@
-"""HTML captcha detection tests (ADR-0077)."""
+"""HTML captcha detection tests."""
 
 from __future__ import annotations
 

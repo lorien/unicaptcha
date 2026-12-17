@@ -1,16 +1,16 @@
-"""Exception hierarchy and error kinds (ADR-0009, as amended).
+"""Exception hierarchy and error kinds.
 
 Every class maps 1:1 to an ``ErrorKind`` value (class minus ``Error``,
 SCREAMING_SNAKE). ``ProviderError`` is the unclassified catch-all and hosts
-the one nested leaf, ``EmptySolutionError`` (ADR-0040).
+the one nested leaf, ``EmptySolutionError``.
 
 Behavioral discipline enforced at call sites (not in these classes):
 
 - Wrapped causes always chain: ``raise ... from cause``.
 - Wrong-provider routing raises ``TypeError`` pre-flight, no network
-  (ADR-0045); there is no dedicated exception for it.
-- No ``SolveCancelledError`` (ADR-0016) and no ``UnknownTaskError``
-  (ADR-0050) — by construction.
+  traffic; there is no dedicated exception for it.
+- No ``SolveCancelledError`` and no ``UnknownTaskError`` — by
+  construction.
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from enum import Enum
 
 
 class ErrorKind(Enum):
-    """Classification of library errors (ADR-0009, as amended)."""
+    """Classification of library errors."""
 
     NETWORK = "NETWORK"
     AUTHENTICATION = "AUTHENTICATION"
@@ -91,7 +91,7 @@ class UnsupportedChallengeError(UnicaptchaError):
     """The provider does not support this operation for this captcha kind.
 
     Raised for server-side task-type rejections and client-side pre-flight
-    coverage gaps alike (ADR-0057). Never for wrong-provider routing
+    coverage gaps alike. Never for wrong-provider routing
     (``TypeError``) or unknown task ids (``TaskStatus.UNKNOWN``).
     """
 
@@ -113,7 +113,7 @@ class InvalidChallengeError(UnicaptchaError):
 
 
 class TaskTimeoutError(UnicaptchaError):
-    """The solve/wait budget was exhausted (ADR-0010)."""
+    """The solve/wait budget was exhausted."""
 
     def __init__(self, message: str, *, raw_response: bytes = b"") -> None:
         super().__init__(
@@ -122,14 +122,14 @@ class TaskTimeoutError(UnicaptchaError):
 
 
 class RateLimitError(UnicaptchaError):
-    """Rate limiting exhausted the retry policy (ADR-0059)."""
+    """Rate limiting exhausted the retry policy."""
 
     def __init__(self, message: str, *, raw_response: bytes = b"") -> None:
         super().__init__(message, kind=ErrorKind.RATE_LIMIT, raw_response=raw_response)
 
 
 class ServiceBusyError(UnicaptchaError):
-    """Provider capacity: no workers free (ADR-0059 amendment)."""
+    """Provider capacity: no workers free."""
 
     def __init__(self, message: str, *, raw_response: bytes = b"") -> None:
         super().__init__(
@@ -138,7 +138,7 @@ class ServiceBusyError(UnicaptchaError):
 
 
 class NoSolutionError(UnicaptchaError):
-    """Workers could not solve the captcha; no auto-resubmit (ADR-0029)."""
+    """Workers could not solve the captcha; no auto-resubmit."""
 
     def __init__(self, message: str, *, raw_response: bytes = b"") -> None:
         super().__init__(message, kind=ErrorKind.NO_SOLUTION, raw_response=raw_response)
@@ -147,8 +147,8 @@ class NoSolutionError(UnicaptchaError):
 class InvalidConfigError(UnicaptchaError):
     """A configuration value was explicitly set to an invalid value.
 
-    ``None`` is always valid ("unspecified", ADR-0043); only explicit bad
-    values raise (ADR-0042).
+    ``None`` is always valid ("unspecified"); only explicit bad
+    values raise.
     """
 
     def __init__(self, message: str) -> None:
@@ -156,7 +156,7 @@ class InvalidConfigError(UnicaptchaError):
 
 
 class ClientClosedError(UnicaptchaError):
-    """An operation was attempted on a closed client (ADR-0033)."""
+    """An operation was attempted on a closed client."""
 
     def __init__(self, message: str, *, raw_response: bytes = b"") -> None:
         super().__init__(
@@ -165,7 +165,7 @@ class ClientClosedError(UnicaptchaError):
 
 
 class NoCaptchaDetectedError(UnicaptchaError):
-    """Auto-solve found no supported captcha in the page (ADR-0077)."""
+    """Auto-solve found no supported captcha in the page."""
 
     def __init__(self, message: str, *, raw_response: bytes = b"") -> None:
         super().__init__(
@@ -180,7 +180,7 @@ class ProviderError(UnicaptchaError):
 
     Also raised for malformed responses (HTTP 200, unparseable or
     wrong-shape body) with the parse failure chained as ``__cause__`` and
-    ``raw_response`` preserved (ADR-0040, ADR-0058).
+    ``raw_response`` preserved.
     """
 
     def __init__(self, message: str, *, raw_response: bytes = b"") -> None:
@@ -188,7 +188,7 @@ class ProviderError(UnicaptchaError):
 
 
 class EmptySolutionError(ProviderError):
-    """A "solved" response whose solution payload was empty (ADR-0040).
+    """A "solved" response whose solution payload was empty.
 
     Subclass of ``ProviderError`` with its own kind: empty answers are
     typically transient worker failures and may be retried/rerouted,
@@ -230,7 +230,7 @@ def error_from_kind(
     """Construct the exception leaf for an ``ErrorKind`` (provider mapping).
 
     Public so third-party adapters can raise mapped provider errors
-    without touching ``unicaptcha._internal`` (ADR-0041 boundary).
+    without touching ``unicaptcha._internal``.
     """
     if kind is ErrorKind.INVALID_CONFIG:
         return InvalidConfigError(message)

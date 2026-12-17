@@ -1,4 +1,4 @@
-"""Public model vocabulary (ADR-0036): result/status types, task
+"""Public model vocabulary: result/status types, task
 addressing, proxy, secret strings, and the three config types.
 
 All models are frozen dataclasses re-exported from the package root.
@@ -24,7 +24,7 @@ T = TypeVar("T", bound=BaseSolution)
 
 @dataclass(frozen=True, slots=True)
 class Money:
-    """An amount in a named currency (currency-aware costs, ADR-0040).
+    """An amount in a named currency (currency-aware costs).
 
     ``currency`` is an ISO-4217-style code. The currency is declared per
     service/adapter (never parsed from the provider wire, which returns
@@ -56,7 +56,7 @@ class TaskRef:
     """Public, constructible identity of a task: ``(provider, task_id)``.
 
     Survives process restarts (persist the pair); routing vehicle for all
-    task-addressing operations (ADR-0045).
+    task-addressing operations.
 
     ``task_id`` is ``int | str``: most providers use integer ids, but
     Capsolver addresses tasks by UUID string (task-14 verification).
@@ -68,7 +68,7 @@ class TaskRef:
 
 @dataclass(frozen=True, slots=True)
 class TaskResult(Generic[T]):
-    """Rich result of a solved task (ADR-0008, ADR-0034).
+    """Rich result of a solved task.
 
     ``solution`` is non-optional: this type is produced only by ``solve()``
     and ``wait()``, which never return pending states.
@@ -84,7 +84,7 @@ class TaskResult(Generic[T]):
 
     @property
     def task_ref(self) -> TaskRef:
-        """``TaskRef`` for aux-op addressing (ADR-0045)."""
+        """``TaskRef`` for aux-op addressing."""
         return TaskRef(provider=self.provider, task_id=self.task_id)
 
     def __repr__(self) -> str:
@@ -100,7 +100,7 @@ class TaskResult(Generic[T]):
 
 @dataclass(frozen=True, slots=True)
 class TaskStatusResult:
-    """Answer of a single-shot status query (ADR-0032, ADR-0056).
+    """Answer of a single-shot status query.
 
     Non-generic and carries no submission metadata: ``solution`` is
     ``BaseSolution | None``, populated only when ``status`` is ``READY``.
@@ -126,18 +126,18 @@ class TaskStatusResult:
 
 @dataclass(frozen=True, slots=True)
 class TaskTicket(Generic[T]):
-    """Ticket issued by ``submit()`` (ADR-0067, ADR-0075).
+    """Ticket issued by ``submit()``.
 
     Not user-constructible: its value is provenance — the bound solution
     type ``T`` and ``submitted_at`` are only meaningful for a task the
     engine really submitted. Obtain one from ``Solver.submit()`` /
     ``AsyncSolver.submit()``. ``instant_answer`` is set iff the provider
     answered the submit itself (instant tasks); ``wait()`` fast-paths on it.
-    ``time`` is the resolved solve-timeline config carried from submit
-    (ADR-0030); ``wait()`` derives its default budget and poll cadence from
+    ``time`` is the resolved solve-timeline config carried from submit;
+    ``wait()`` derives its default budget and poll cadence from
     it. ``challenge_type`` is the submitted challenge's concrete class,
     carried so ``wait()`` can give the adapter kind context for ambiguous
-    solution shapes (ADR-0079).
+    solution shapes.
     """
 
     task_ref: TaskRef
@@ -146,7 +146,7 @@ class TaskTicket(Generic[T]):
     time: TimeConfig | None = None
     #: The submitted challenge's concrete class, carried so ``wait()`` can
     #: give the adapter kind context when parsing an ambiguous solution
-    #: shape (2Captcha v2 and v3 answers are identical, ADR-0079). ``None``
+    #: Shape (2Captcha v2 and v3 answers are identical). ``None``
     #: for user-constructed tickets (shape dispatch applies).
     challenge_type: type[BaseChallenge] | None = None
 
@@ -166,8 +166,7 @@ class TaskTicket(Generic[T]):
 
 @dataclass(frozen=True, slots=True)
 class ParsedTask:
-    """Public adapter-SDK vocabulary: parsed ``getTaskResult`` response
-    (ADR-0058, formalized by ADR-0075)."""
+    """Public adapter-SDK vocabulary: parsed ``getTaskResult`` response."""
 
     state: TaskStatus
     solution: BaseSolution | None
@@ -186,8 +185,8 @@ class ParsedTask:
 
 @dataclass(frozen=True, slots=True)
 class SubmitAccepted:
-    """Public adapter-SDK vocabulary: parsed ``createTask`` response
-    (ADR-0075). ``task_id`` is always present (``int | str`` — Capsolver
+    """Public adapter-SDK vocabulary: parsed ``createTask`` response.
+    ``task_id`` is always present (``int | str`` — Capsolver
     uses UUID strings); ``instant_answer`` is set iff the provider answered
     inline."""
 
@@ -204,7 +203,7 @@ class SubmitAccepted:
 
 
 class ProxyKind(Enum):
-    """Proxy scheme; values are sent verbatim (ADR-0012, ADR-0028)."""
+    """Proxy scheme; values are sent verbatim."""
 
     HTTP = "HTTP"
     HTTPS = "HTTPS"
@@ -214,11 +213,11 @@ class ProxyKind(Enum):
 
 @dataclass(frozen=True, slots=True)
 class Proxy:
-    """Structured proxy configuration (ADR-0012).
+    """Structured proxy configuration.
 
     ``host`` must be non-empty and ``port`` in 1..65535; violations raise
     ``InvalidConfigError`` at construction. ``password`` stays a plain
-    ``str`` (masking contracts are scoped to API keys, ADR-0014).
+    ``str`` (masking contracts are scoped to API keys).
     """
 
     host: str
@@ -235,7 +234,7 @@ class Proxy:
 
 
 class SecretStr:
-    """Secret value wrapper with a full-mask repr/str (ADR-0014).
+    """Secret value wrapper with a full-mask repr/str.
 
     - ``repr``/``str`` render ``***`` (no partial characters).
     - Value equality against another ``SecretStr``; comparing to anything
@@ -274,9 +273,9 @@ class SecretStr:
 
 @dataclass(frozen=True, slots=True)
 class NetworkConfig:
-    """Network-level knobs (ADR-0024): per-request timeout and connection
-    pool limits. ``None`` means "unspecified" (ADR-0043); explicit values
-    are validated at construction (ADR-0042)."""
+    """Network-level knobs: per-request timeout and connection
+    pool limits. ``None`` means "unspecified"; explicit values
+    are validated at construction."""
 
     timeout: float | None = None
     max_connections: int | None = None
@@ -298,7 +297,7 @@ class NetworkConfig:
 
 @dataclass(frozen=True, slots=True)
 class TimeConfig:
-    """Solve-timeline config (ADR-0043, ADR-0030): the outer wall-clock
+    """Solve-timeline config: the outer wall-clock
     budget (``total_timeout``) and the poll cadence (``poll_interval``,
     ``poll_delay``). ``None`` means "unspecified"."""
 
@@ -317,7 +316,7 @@ class TimeConfig:
 
 @dataclass(frozen=True, slots=True)
 class RetryConfig:
-    """Retry strategy (ADR-0043, ADR-0042): attempt count and backoff
+    """Retry strategy: attempt count and backoff
     shape. ``backoff_cap`` must be ``>= backoff_base`` (a cap below its own
     base cannot back off)."""
 

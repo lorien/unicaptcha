@@ -28,7 +28,7 @@ class TestTruncateToken:
 
 class TestProviderSolutionRepr:
     """Provider solution subclasses must inherit the kind base's truncating
-    repr (``repr=False``), never leak the token (ADR-0034)."""
+    repr (``repr=False``), never leak the token."""
 
     def test_token_solutions_truncate(self) -> None:
         for cls in (

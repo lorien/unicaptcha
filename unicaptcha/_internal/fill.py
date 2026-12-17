@@ -1,4 +1,4 @@
-"""Solved-value → DOM selector mapping for auto-solve (ADR-0077).
+"""Solved-value → DOM selector mapping for auto-solve.
 
 Each detectable kind has a conventional place where the page expects the
 solved value. ``build_fill`` maps a solved solution object to that

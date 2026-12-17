@@ -1,11 +1,11 @@
-"""Provider facades over Anti-Captcha (ADR-0007 peers model).
+"""Provider facades over Anti-Captcha (peers model).
 
 ``AntiCaptchaClient`` / ``AsyncAntiCaptchaClient`` own their adapter
 statically and delegate to an internal TaskEngine each — no universal
 client appears in the object graph (peers, not nesting). Constructors have
-full parity with ``Solver`` minus ``adapters`` (ADR-0061); every solving
-method carries full per-call parity (``time=``/``retry=``/``on_event=``,
-ADR-0051). Aux operations mirror the universal client names.
+full parity with ``Solver`` minus ``adapters``; every solving
+method carries full per-call parity (``time=``/``retry=``/``on_event=``).
+Aux operations mirror the universal client names.
 """
 
 from __future__ import annotations
@@ -132,7 +132,7 @@ _KIND_TO_CONCRETE: tuple[tuple[type[BaseChallenge], type[BaseChallenge]], ...] =
 
 def _upcast(challenge: BaseChallenge) -> BaseChallenge:
     """Return the challenge as-is, or upcast a kind-base instance to its
-    Anti-Captcha concrete class (kind bases are instantiable, ADR-0064)."""
+    Anti-Captcha concrete class (kind bases are instantiable)."""
     for concrete in _PROVIDER_CHALLENGES:
         if isinstance(challenge, concrete):
             return challenge
@@ -195,7 +195,7 @@ class AntiCaptchaClient:
             on_event=on_event,
             abandoned_registry_limit=abandoned_registry_limit,
         )
-        self._name = name  # context-only identity (ADR-0018)
+        self._name = name  # context-only identity
 
     # -- lifecycle --------------------------------------------------------
 
@@ -224,7 +224,7 @@ class AntiCaptchaClient:
         return self._on_event
 
     def _proxy_for(self, proxy: Proxy | None) -> Proxy | None:
-        """ADR-0012 chain: per-call value, then the client default."""
+        """Proxy resolution chain: per-call value, then the client default."""
         return proxy if proxy is not None else self._default_proxy
 
     def _checked_open(self) -> None:
@@ -650,7 +650,7 @@ class AsyncAntiCaptchaClient:
             on_event=on_event,
             abandoned_registry_limit=abandoned_registry_limit,
         )
-        self._name = name  # context-only identity (ADR-0018)
+        self._name = name  # context-only identity
 
     # -- lifecycle --------------------------------------------------------
 

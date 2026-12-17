@@ -1,4 +1,4 @@
-"""Shared abstract-base construction guard (ADR-0035, ADR-0056).
+"""Shared abstract-base construction guard.
 
 Solution bases reject direct construction: ``type(obj) is cls`` is the
 ``__post_init__`` check that makes a base a contract rather than a

@@ -1,4 +1,4 @@
-"""Field-wise None-merge for the config types (ADR-0043).
+"""Field-wise None-merge for the config types.
 
 Pure helper used by the engine at solve time to resolve the chain
 ``per-call explicit value -> client-level explicit value -> per-kind

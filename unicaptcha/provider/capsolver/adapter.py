@@ -1,6 +1,6 @@
 """The Capsolver adapter (``createTask``/``getTaskResult`` JSON API).
 
-Pure translation unit (ADR-0041): challenge → request payload, response
+Pure translation unit: challenge → request payload, response
 bytes → typed objects, provider error codes → the library error hierarchy.
 Field mapping per the live Capsolver docs (2026) and the official SDK's
 ``SUPPORT_TASK_TYPE`` (task-14 cross-check).
@@ -10,10 +10,10 @@ Capsolver specifics:
 - Proxy accepts the structured 5-field block (hostnames OK, no IP-only
   rule) or a concatenated string; we use the 5-field block.
 - Recognition tasks (ImageToText) answer inline — the submit-ready fast
-  path (ADR-0075) is the normal path for them.
+  path is the normal path for them.
 - ``getTaskResult`` may answer ``status: "failed"`` → ``NO_SOLUTION``.
 - No affiliate-id field exists in Capsolver's API; ``referral`` is
-  accepted for parity (ADR-0072) but embeds nothing.
+  accepted for parity but embeds nothing.
 """
 
 from __future__ import annotations
@@ -105,7 +105,7 @@ class CapsolverAdapter(AntiCaptchaCompatAdapterBase):
 
     def _soft_id(self, referral: bool | str) -> int | None:
         # Capsolver has no affiliate-id field; accepted for parity
-        # (ADR-0072) but embeds nothing.
+        # but embeds nothing.
         return None
 
     def _build_task(self, challenge: BaseChallenge) -> dict[str, Any]:

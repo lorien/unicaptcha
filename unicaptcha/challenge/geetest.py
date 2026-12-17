@@ -1,4 +1,4 @@
-"""GeeTest v3/v4 challenge kind bases (ADR-0048, ADR-0064, ADR-0070)."""
+"""GeeTest v3/v4 challenge kind bases."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from unicaptcha.solution.geetest import GeeTestV3Solution, GeeTestV4Solution
 
 @dataclass(frozen=True, slots=True)
 class GeeTestV3Challenge(BaseChallenge):
-    """GeeTest v3 (slider/puzzle) challenge (ADR-0066 call style)."""
+    """GeeTest v3 (slider/puzzle) challenge (call style)."""
 
     gt_key: str = field(kw_only=True)
     challenge: str = field(kw_only=True)
@@ -30,7 +30,7 @@ class GeeTestV3Challenge(BaseChallenge):
 
 @dataclass(frozen=True, slots=True)
 class GeeTestV4Challenge(BaseChallenge):
-    """GeeTest v4 captcha (ADR-0066 call style)."""
+    """GeeTest v4 captcha (call style)."""
 
     captcha_id: str = field(kw_only=True)
     pageurl: str = field(kw_only=True)

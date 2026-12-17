@@ -1,10 +1,10 @@
-"""HTML captcha detection and the auto-solve result (ADR-0077).
+"""HTML captcha detection and the auto-solve result.
 
 ``detect(html, pageurl)`` parses a page's source with the stdlib-only
 scanner in ``unicaptcha._internal._html`` and returns the captchas it
 finds as ready-to-solve kind-base challenges (DOM order). ``Solver`` /
 ``AsyncSolver`` expose ``auto_solve`` which detects, solves the first
-match via the existing dispatch (ADR-0064), and wraps the outcome in an
+match via the existing dispatch, and wraps the outcome in an
 ``AutoSolveResult`` whose ``fill`` map tells the caller which DOM field
 each solved value belongs to.
 

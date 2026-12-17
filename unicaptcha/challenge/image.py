@@ -1,4 +1,4 @@
-"""Image challenge kind base (ADR-0048, ADR-0064, ADR-0065)."""
+"""Image challenge kind base."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from unicaptcha.solution.image import ImageSolution
 @dataclass(frozen=True, slots=True)
 class ImageChallenge(BaseChallenge):
     """An image captcha. ``body`` is ``bytes | Path`` and always stores
-    ``bytes`` (a ``Path`` is read at construction, ADR-0065)."""
+    ``bytes`` (a ``Path`` is read at construction)."""
 
     body: bytes | Path
     solution_type: ClassVar[type[BaseSolution]] = ImageSolution

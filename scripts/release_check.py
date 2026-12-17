@@ -1,4 +1,4 @@
-"""Release-consistency guard (ADR-0021/0022).
+"""Release-consistency guard.
 
 On a ``v*`` tag, CI asserts tag == ``unicaptcha/_version.py`` version == a
 matching ``## [<version>]`` CHANGELOG section; drift becomes

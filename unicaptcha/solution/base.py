@@ -1,4 +1,4 @@
-"""Solution taxonomy root (ADR-0035, ADR-0056)."""
+"""Solution taxonomy root."""
 
 from __future__ import annotations
 

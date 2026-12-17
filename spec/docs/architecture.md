@@ -1,8 +1,7 @@
 # Architecture
 
-Complete technical design of unicaptcha. Every section links to the ADR that
-records the decision's context and alternatives. This document is descriptive:
-it states *what is* per the settled decisions; ADRs state *why*.
+Complete technical design of unicaptcha. This document is descriptive:
+it states *what is* per the settled decisions.
 
 ## 1. Layered design
 
@@ -26,25 +25,24 @@ it states *what is* per the settled decisions; ADRs state *why*.
 ```
 
 - Universal clients and facades are **peers**: neither contains the other.
-  Both delegate to the same internal TaskEngine (ADR-0007).
+  Both delegate to the same internal TaskEngine.
 - The universal client holds a registry of provider adapters keyed by adapter
-  `provider` (ADR-0055). `solve(challenge)` dispatches on the concrete challenge class:
-  constructing the challenge is the provider choice (ADR-0005); kind-base
+  `provider`. `solve(challenge)` dispatches on the concrete challenge class:
+  constructing the challenge is the provider choice; kind-base
   challenges are routed by the optional `provider=` discriminator or uniform
-  random choice among supporting adapters (ADR-0064).
+  random choice among supporting adapters.
 - Facades (`TwoCaptchaClient` and async counterpart) know their provider
   statically; convenience methods construct challenges and delegate to the
-  engine. Facade methods have full parameter parity with `solve()`
-  (ADR-0051); facade constructors have full parity with `Solver`
+  engine. Facade methods have full parameter parity with `solve()`;
+  facade constructors have full parity with `Solver`
   except `adapters` — `api_key`, `base_url` (provider mirror override),
-  and every client kwarg (ADR-0061).
+  and every client kwarg.
 - Adapters are pure translation units: challenge -> JSON payload, response
-  bytes -> typed objects, provider error -> ErrorKind. No I/O, no state
-  (ADR-0041).
+  bytes -> typed objects, provider error -> ErrorKind. No I/O, no state.
 - The HTTP layer is the **sole injection seam** for network resources. A
   caller-supplied httpx client is injected here, never mutated, and never
-  closed by us (ADR-0024, ADR-0049). Request URLs are built by the engine:
-  `adapter.base_url + adapter.endpoints.<operation>` (ADR-0073).
+  closed by us. Request URLs are built by the engine:
+  `adapter.base_url + adapter.endpoints.<operation>`.
 
 ### Ownership rules
 
@@ -53,7 +51,7 @@ it states *what is* per the settled decisions; ADRs state *why*.
 - HTTP layer injected by the caller (httpx client instance): caller retains
   ownership; our `close()` never closes it.
 - Passing both `network=NetworkConfig(...)` and an injected httpx client is
-  rejected with `InvalidConfigError` (ADR-0049).
+  rejected with `InvalidConfigError`.
 
 ### Provider identification
 
@@ -61,58 +59,55 @@ Each adapter declares `provider: ClassVar[str]` (e.g. `"twocaptcha"`). This
 string is the single source of truth: registry key, `TaskResult.provider`,
 `TaskRef.provider`, `TaskEvent.provider`. Provider strings are public API.
 Duplicate providers in one client are rejected at construction with
-`ValueError` (ADR-0037).
+`ValueError`.
 
 ### 2Captcha API flavor
 
 2Captcha uses its **modern JSON API** (`createTask`/`getTaskResult`), not the
 legacy `in.php`/`res.php` text protocol; all four providers then share one
-request/response shape family (ADR-0001).
+request/response shape family.
 
 ## 2. Challenge taxonomy
 
-Two-level hierarchy, symmetric with solutions (ADR-0048, ADR-0006).
+Two-level hierarchy, symmetric with solutions.
 
 ```
 BaseChallenge (public abstract root; open for custom kinds)
-+-- ImageChallenge          body: bytes | Path (normalized to bytes; ADR-0065)
++-- ImageChallenge          body: bytes | Path (normalized to bytes)
 +-- TextChallenge           text: str
 +-- RecaptchaV2Challenge    sitekey: str; pageurl: str; invisible: bool
-|                           enterprise flags: is_enterprise, data_s, api_domain (ADR-0070)
+|                           enterprise flags: is_enterprise, data_s, api_domain
 +-- RecaptchaV3Challenge    sitekey: str; pageurl: str; action: str|None; min_score: ...
-|                           enterprise flags: is_enterprise, data_s, api_domain (ADR-0070)
+|                           enterprise flags: is_enterprise, data_s, api_domain
 +-- HCaptchaChallenge       sitekey: str; pageurl: str
-|                           flags: is_invisible, rqdata (ADR-0070)
-+-- FunCaptchaChallenge     public_key: str; pageurl: str (ADR-0070)
-+-- GeeTestV3Challenge      gt_key: str; challenge: str; pageurl: str (ADR-0070)
-+-- GeeTestV4Challenge      captcha_id: str; pageurl: str (ADR-0070)
-+-- TurnstileChallenge      sitekey: str; pageurl: str (ADR-0074)
-|                           flags: action, c_data, chl_page_data (ADR-0074)
+|                           flags: is_invisible, rqdata
++-- FunCaptchaChallenge     public_key: str; pageurl: str
++-- GeeTestV3Challenge      gt_key: str; challenge: str; pageurl: str
++-- GeeTestV4Challenge      captcha_id: str; pageurl: str
++-- TurnstileChallenge      sitekey: str; pageurl: str
+|                           flags: action, c_data, chl_page_data
 ```
 
-- Kind bases are public, **instantiable** (ADR-0064), carry the
+- Kind bases are public, **instantiable**, carry the
   **universal fields** (defined once), and link each kind to its
   solution type for precise static typing. A kind-base instance plus
   routing is a complete universal-fields-only solve request;
-  solutions keep their non-instantiable rule (ADR-0035, ADR-0056).
+  solutions keep their non-instantiable rule.
 - Provider subclasses (`TwoCaptchaRecaptchaV2Challenge`, ...) inherit the
-  universal fields and add only provider-specific extras (ADR-0031).
+  universal fields and add only provider-specific extras.
 - All challenges are **frozen dataclasses** with `__post_init__` validation
-  raising `InvalidChallengeError` (ADR-0006, as amended by ADR-0041's dropping
-  of pydantic).
+  raising `InvalidChallengeError`.
 - Dispatch in the universal client keys on the **concrete class**; the adapter
-  contract lists concrete classes (ADR-0048). Kind-base instances are routed
+  contract lists concrete classes. Kind-base instances are routed
   by `solve(provider=...)` or uniform random choice among supporting
-  adapters, then upcast to the concrete class before `build_payload`
-  (ADR-0064).
+  adapters, then upcast to the concrete class before `build_payload`.
 - Custom adapters may subclass `BaseChallenge` directly to introduce novel
   kinds; per-kind timing defaults then come from the adapter's declaration
-  with generic fallback (ADR-0041).
+  with generic fallback.
 - Image input is `bytes | Path`, Path normalized to bytes at
   construction (`InvalidChallengeError` chained from the OSError on
-  read failure); the library base64-encodes internally (ADR-0025 as
-  amended by ADR-0065). Text challenges take `str`.
-- **Call style** (ADR-0066): kind-base fields are keyword-only except
+  read failure); the library base64-encodes internally. Text challenges take `str`.
+- **Call style**: kind-base fields are keyword-only except
   a kind's single payload field (`ImageChallenge(Path("..."))`,
   `TextChallenge("2+2?")`); multi-field kinds require keywords
   (`RecaptchaV2Challenge(sitekey=..., pageurl=...)`); provider extras
@@ -120,16 +115,16 @@ BaseChallenge (public abstract root; open for custom kinds)
   `numeric=True`) are keyword-only. Kills the same-typed-string swap
   hazard and the non-default-after-default inheritance wart.
 
-### Provider-specific challenge field surface (ADR-0076)
+### Provider-specific challenge field surface
 
 Concrete classes add provider extras beyond the universal kind-base
 fields. Convention: `sitekey`→`websiteKey` and `pageurl`→`websiteURL`
 unless the wire name differs (noted per row). Provider extras type as
 primitives in v1 (`str | None`, `int | None`, `bool`); enum promotion
-deferred (StrEnum later). Worker-context (`user_agent`/`cookies`,
-ADR-0069) and `proxy` (ADR-0012) ride as keyword-only fields where the
+deferred (StrEnum later). Worker-context (`user_agent`/`cookies`)
+and `proxy` ride as keyword-only fields where the
 provider API accepts them; CapMonster challenges carry **no** proxy
-field (proxyless, ADR-0012).
+field.
 
 #### 2Captcha (`twocaptcha`; all nine kinds)
 
@@ -166,7 +161,7 @@ serialize lowercase (`data`/`pagedata`).
 | GeeTest v4 | `AntiCaptchaGeeTestV4Challenge` | `captcha_id→gt` (v4 id rides `gt`) + `version:4` + `initParameters`, `risk_type→initParameters.riskType` | proxy opt.; UA |
 | Turnstile | `AntiCaptchaTurnstileChallenge` | `action→action`, `c_data→cData`, `chl_page_data→chlPageData` | proxy opt. (`TurnstileTask`; adds `isInvisible` quirk) |
 
-#### CapMonster (`capmonster`; proxyless — no proxy field anywhere, ADR-0012)
+#### CapMonster
 
 | Kind | Concrete class | Provider extras → wire | Worker |
 |---|---|---|---|
@@ -177,7 +172,7 @@ serialize lowercase (`data`/`pagedata`).
 | FunCaptcha | `CapMonsterFunCaptchaChallenge` | `public_key→websitePublicKey`, `data→data` (blob), `service_url→funcaptchaApiJSSubdomain` | UA + cookies |
 | GeeTest v3 | `CapMonsterGeeTestV3Challenge` | `gt_key→gt`, `challenge→challenge`, `api_server→geetestApiServerSubdomain`, `geetest_lib→geetestGetLib` | UA |
 | GeeTest v4 | `CapMonsterGeeTestV4Challenge` | `captcha_id→gt` (vendor SDK requires `gt` unconditionally; v4 included) + `version:4`, `risk_type→initParameters.riskType` | — |
-| Turnstile | `CapMonsterTurnstileChallenge` | `action→pageAction`, `c_data→data`, `chl_page_data→pageData`, `cloudflare_task_type→cloudflareTaskType` (`token` only in v1 — `cf_clearance`/`wait_room` require a proxy, impossible under ADR-0012's proxyless rule), `html_page_base64→htmlPageBase64`, `api_js_url→apiJsUrl` | UA (required for any `cloudflare_task_type`) |
+| Turnstile | `CapMonsterTurnstileChallenge` | `action→pageAction`, `c_data→data`, `chl_page_data→pageData`, `cloudflare_task_type→cloudflareTaskType` (`token` only in v1 — `cf_clearance`/`wait_room` require a proxy, impossible under the proxyless rule), `html_page_base64→htmlPageBase64`, `api_js_url→apiJsUrl` | UA (required for any `cloudflare_task_type`) |
 
 #### Capsolver (`capsolver`; dict-driven SDK — pass-through extras, minimal validation)
 
@@ -195,10 +190,10 @@ serialize lowercase (`data`/`pagedata`).
 2026-08-27 Capsolver verification (task 14): table corrected against live
 docs — Turnstile type is `AntiTurnstileTaskProxyLess` (not
 `AntiCloudflareTask`, which is the Cloudflare-challenge task), and GeeTest
-v4 IS supported (`captchaId`/`riskType`), superseding the ADR-0076
-exclusion; hCaptcha/FunCaptcha have no docs pages (SDK-only).
+v4 IS supported (`captchaId`/`riskType`), superseding the earlier
+SDK-only exclusion; hCaptcha/FunCaptcha have no docs pages (SDK-only).
 
-- **Coverage boundary** (ADR-0076): text = 2Captcha + Anti-Captcha only;
+- **Coverage boundary**: text = 2Captcha + Anti-Captcha only;
   CapMonster/Capsolver have no text task. GeeTest v4 = all four providers
   (Capsolver's exclusion was SDK-stale — live docs document
   `captchaId`/`riskType`, corrected 2026-08-27). reCAPTCHA
@@ -208,21 +203,20 @@ exclusion; hCaptcha/FunCaptcha have no docs pages (SDK-only).
 ## 3. Solution taxonomy
 
 ```
-BaseSolution (public abstract root; open for custom kinds; ADR-0056)
+BaseSolution (public abstract root; open for custom kinds)
 +-- ImageSolution          text: str                  (abstract)
 +-- TextSolution           text: str                  (abstract)
 +-- RecaptchaV2Solution    token: str                 (abstract)
 +-- RecaptchaV3Solution    token: str; score; action  (abstract)
 +-- HCaptchaSolution       token: str                 (abstract)
-+-- FunCaptchaSolution     token: str                 (abstract; ADR-0070)
-+-- GeeTestV3Solution      challenge; validate; seccode        (abstract; ADR-0070)
++-- FunCaptchaSolution     token: str                 (abstract)
++-- GeeTestV3Solution      challenge; validate; seccode        (abstract)
 +-- GeeTestV4Solution      captcha_id; lot_number; pass_token; gen_time; captcha_output
-                                                           (abstract; ADR-0070)
-+-- TurnstileSolution      token: str                 (abstract; ADR-0074)
+                                                           (abstract)
++-- TurnstileSolution      token: str                 (abstract)
 ```
 
-- Bases contain only fields all four providers return for that kind
-  (ADR-0035, ADR-0034).
+- Bases contain only fields all four providers return for that kind.
 - Provider subclasses add provider-specific extras (e.g. Anti-Captcha's
   `user_agent`, `resp_key` for reCAPTCHA v2); optional provider fields the
   service did not return are `None`, never present in the base.
@@ -234,13 +228,13 @@ BaseSolution (public abstract root; open for custom kinds; ADR-0056)
 ## 4. Models and public types
 
 All models are frozen dataclasses (slots where beneficial; slotscheck in CI)
-living in `unicaptcha.types` and re-exported from the root (ADR-0036).
+living in `unicaptcha.types` and re-exported from the root.
 
 ### TaskResult[T]
 
 | Field | Type | Notes |
 |---|---|---|
-| `solution` | `T` | non-optional; always populated on solve() returns (ADR-0008) |
+| `solution` | `T` | non-optional; always populated on solve() returns |
 | `task_id` | `int \| str` | provider task id (Capsolver uses UUID strings, task-14) |
 | `cost` | `Decimal \| None` | provider-reported cost, `Decimal(str(raw))`; None when unreported |
 | `raw` | `bytes` | untouched HTTP response body; uniform with `error.raw_response` |
@@ -253,21 +247,20 @@ living in `unicaptcha.types` and re-exported from the root (ADR-0036).
 
 Public, constructible: `TaskRef(provider: str, task_id: int | str)` (Capsolver UUIDs). Registry
 entries are TaskRefs (with abandoned-at metadata available from the registry
-API). Routing vehicle for all task-addressing operations (ADR-0045).
+API). Routing vehicle for all task-addressing operations.
 
 ### TaskTicket[T]
 
-Issued by `submit()` (ADR-0067): frozen dataclass, generic over the
+Issued by `submit()`: frozen dataclass, generic over the
 solution type (bound via the challenge->solution link); `task_ref:
 TaskRef`, `submitted_at: datetime` (UTC), `instant_answer: ParsedTask | None`
-(ADR-0075; set iff the provider answered the submit itself — instant
+(set iff the provider answered the submit itself — instant
 tasks). Not user-constructible — provenance is its value. Bridges to
 persistence via `.task_ref`.
 
 ### TaskStatusResult
 
-Returned by single-shot status queries (ADR-0032, ADR-0050; surface per
-ADR-0056 — non-generic, no submission metadata):
+Returned by single-shot status queries (non-generic, no submission metadata):
 
 | Field | Type |
 |---|---|
@@ -292,7 +285,7 @@ inline union:
 
 ```python
 class TaskEventKind(Enum):
-    PRE_FLIGHT_FAILED   # caller-side fault before any submit attempt (ADR-0045, ADR-0057)
+    PRE_FLIGHT_FAILED   # caller-side fault before any submit attempt
     SUBMIT_REQUESTED    # each createTask attempt sent (#1, #2, #3...)
     SUBMIT_ACCEPTED     # provider accepted; task_id received
     SUBMIT_FAILED       # all submit attempts exhausted; task_id None
@@ -328,7 +321,7 @@ Field defaults (settled at implementation): `kind`/`provider`/`elapsed`/
 
 Invariant: every solve invocation ends in exactly one terminal event —
 `PRE_FLIGHT_FAILED`, `SUBMIT_FAILED`, `RESULT_FAILED`, or `RESULT_RECEIVED`.
-Cancellation is eventless (ADR-0016, ADR-0018).
+Cancellation is eventless.
 
 ### Proxy / ProxyKind
 
@@ -344,13 +337,13 @@ class Proxy:
     password: str | None = None
 ```
 
-Structured fields, not a URL string; no normalization machinery (ADR-0012,
-ADR-0028). Construction validates the fail-fast basics — `host` non-empty,
+Structured fields, not a URL string; no normalization machinery.
+Construction validates the fail-fast basics — `host` non-empty,
 `port` in 1..65535 — raising `InvalidConfigError` (the object is a
 configuration value; the same rule applies whether it lands on a challenge
 or as the client default). `kind` is enum-enforced; SOCKS4/SOCKS5 support is
 provider-side, values sent verbatim. `password` stays plain `str` (masking
-contracts are scoped to API keys, ADR-0014). (The sketch above shows
+contracts are scoped to API keys). (The sketch above shows
 `kind` first; dataclass default-ordering requires the required `host`/
 `port` to precede the defaulted `kind` — keyword usage is unaffected.)
 
@@ -360,22 +353,21 @@ proxy-capable challenges, challenge field wins. CapMonster is entirely
 proxyless; its challenge classes carry no proxy field. Anti-Captcha
 accepts proxy IP addresses only — hostname→IP resolution is a network
 operation performed by the engine (async-safe, executor-backed) before the
-adapter sees the proxy; adapters stay pure (ADR-0041, ADR-0076).
+adapter sees the proxy; adapters stay pure.
 
-### Worker context (ADR-0069)
+### Worker context
 
 `user_agent: str | None` and `cookies: Mapping[str, str] | None` — optional
 keyword-only challenge fields the provider's solver uses when loading the
 target page (token validity: tokens can be UA-bound). Distinct from the
-transport User-Agent (constructor kwarg, ADR-0024); no client-level default,
+transport User-Agent; no client-level default,
 so the two meanings never share a constructor. Per-provider surface (which
-kinds of which providers accept them) is pinned in the ADR-0076 field
+kinds of which providers accept them) is pinned in the field
 tables above.
 
 ### SecretStr
 
-Hand-rolled (~30 lines), no pydantic dependency; used for API keys
-(ADR-0014).
+Hand-rolled (~30 lines), no pydantic dependency; used for API keys.
 
 ```python
 class SecretStr:
@@ -391,18 +383,18 @@ class SecretStr:
   (usable in tests, dedup, registry keys).
 - Picklable (consistent with the frozen-data vocabulary).
 - Constructors accept `SecretStr | str`; a plain `str` is wrapped at
-  the boundary, stored type is always `SecretStr` (ADR-0063).
+  the boundary, stored type is always `SecretStr`.
 
 ### repr policy
 
 - Bytes fields render as `<8234 bytes>` stubs, never content.
 - Solution tokens/solved text render as `***abcd` (last 4 chars).
 - API keys fully masked.
-- `str` mirrors `repr`. (ADR-0034)
+- `str` mirrors `repr`.
 
 ## 5. Configuration
 
-Three frozen, all-fields-None-able config types (ADR-0043):
+Three frozen, all-fields-None-able config types:
 
 ```python
 NetworkConfig(timeout, max_connections, max_keepalive_connections)
@@ -411,7 +403,7 @@ RetryConfig(max_attempts, backoff_base, backoff_cap)
 ```
 
 - Config responsibilities are disjoint though durations appear in both
-  `TimeConfig` and `RetryConfig` (ADR-0043 as ratified 2026-08-25):
+  `TimeConfig` and `RetryConfig`:
   `TimeConfig` is the solve-timeline config (budget + poll cadence),
   `RetryConfig` is the retry strategy (count + backoff). `total_timeout`
   is the outer wall-clock budget that contains retry time; the strategy
@@ -420,28 +412,27 @@ RetryConfig(max_attempts, backoff_base, backoff_cap)
 - `NetworkConfig.timeout` is per-request: the float maps to
   `httpx.Timeout(timeout)`, limiting each stage (connect, read, write,
   pool) independently — distinct from `TimeConfig.total_timeout`, the
-  whole-solve budget (ADR-0024).
+  whole-solve budget.
 
 - `None` means "unspecified", never a value. Explicit bad values
   (`total_timeout=0`, `poll_interval=-5`, `backoff_cap < backoff_base`)
   raise `InvalidConfigError` at config construction; `None` is always
-  valid (ADR-0042).
+  valid.
 - Resolution chain, field-wise (per-call value -> client value -> per-kind
   default table -> generic fallback). A per-call config **inherits** unset
   fields from the client config; it never discards them.
-- Concrete defaults live only in the engine's kind-default table
-  (ADR-0030), extended by adapter declarations for custom kinds
-  (ADR-0041).
+- Concrete defaults live only in the engine's kind-default table,
+  extended by adapter declarations for custom kinds.
 - Identity scalars stay flat constructor kwargs: `name`, `user_agent`,
-  `abandoned_registry_limit`, `proxy` (default proxy, ADR-0012).
+  `abandoned_registry_limit`, `proxy` (default proxy).
 
-### Client constructor (ADR-0043 as amended)
+### Client constructor
 
 `Solver` / `AsyncSolver` take one positional argument and otherwise
 keyword-only parameters — `adapters` is the only positional; everything
 after `*` must be named (kills the same-typed-swap hazards between the
 three configs, `network` vs `network_client`, and the identity scalars;
-mirrors the ADR-0066 keyword-only discipline for challenges):
+mirrors the keyword-only discipline for challenges):
 
 ```python
 class Solver:
@@ -450,14 +441,14 @@ class Solver:
         adapters: list[BaseAdapter],               # positional; required, non-empty
         *,
         name: str | None = None,
-        user_agent: str | None = None,             # transport User-Agent (ADR-0026)
-        proxy: Proxy | None = None,                # default proxy (ADR-0012)
-        abandoned_registry_limit: int | None = 1000,  # ADR-0038
+        user_agent: str | None = None,             # transport User-Agent
+        proxy: Proxy | None = None,                # default proxy
+        abandoned_registry_limit: int | None = 1000,  # abandoned-task registry bound
         time: TimeConfig | None = None,
         retry: RetryConfig | None = None,
         network: NetworkConfig | None = None,
-        network_client: httpx.Client | None = None,  # mutually exclusive with network= (ADR-0049)
-        on_event: Callable[[TaskEvent], None] | None = None,  # sync tier (ADR-0018/0044)
+        network_client: httpx.Client | None = None,  # mutually exclusive with network=
+        on_event: Callable[[TaskEvent], None] | None = None,  # sync tier
     ): ...
 
 class AsyncSolver:
@@ -478,19 +469,19 @@ class AsyncSolver:
 ```
 
 - `on_event` typing and attachment: `on_event` accepted at construction
-  and per call; per-call replaces client-level all-or-nothing (ADR-0044).
+  and per call; per-call replaces client-level all-or-nothing.
   The sync tier types the handler `Callable[[TaskEvent], None]`;
   coroutine-function handlers are rejected at attachment with
   `InvalidConfigError`, an awaitable returned at runtime logs a WARNING
   and is discarded. The async tier types it
   `Callable[[TaskEvent], Awaitable[None] | None]`; awaitable results are
-  awaited inline. Handler errors propagate raw (ADR-0018).
+  awaited inline. Handler errors propagate raw.
 - Facade constructors (`TwoCaptchaClient` / `AsyncTwoCaptchaClient`)
   follow the same rule: `api_key` positional, then `*`, then keyword-only
   (`base_url`, `referral`, and every client kwarg above except
-  `adapters` — ADR-0061/0063/0072).
+  `adapters`).
 - Facade convenience methods accept `time=`, `retry=`, `on_event=` with
-  identical semantics (ADR-0051).
+  identical semantics.
 
 ## 6. Error hierarchy
 
@@ -499,33 +490,31 @@ UnicaptchaError                    kind: ErrorKind; raw_response: bytes
 +-- NetworkError
 +-- AuthenticationError
 +-- InsufficientBalanceError
-+-- UnsupportedChallengeError        provider lacks the operation/kind (both sides, ADR-0057)
++-- UnsupportedChallengeError        provider lacks the operation/kind (both sides)
 +-- InvalidChallengeError          client-side challenge validation
 +-- TaskTimeoutError
 +-- RateLimitError
-+-- ServiceBusyError               provider capacity: no workers free (ADR-0059 amendment)
++-- ServiceBusyError               provider capacity: no workers free
 +-- NoSolutionError
 +-- InvalidConfigError
 +-- ClientClosedError
 +-- ProviderError                  unclassified provider errors
-    +-- EmptySolutionError          solved-but-empty payload (ADR-0040 amendment)
+    +-- EmptySolutionError          solved-but-empty payload
 ```
 
 - `ErrorKind` (13 values): NETWORK, AUTHENTICATION, INSUFFICIENT_BALANCE, UNSUPPORTED_CHALLENGE,
   INVALID_CHALLENGE, TASK_TIMEOUT, RATE_LIMIT, SERVICE_BUSY, NO_SOLUTION,
-  EMPTY_SOLUTION, CLIENT_CLOSED, INVALID_CONFIG, PROVIDER (ADR-0009; ADR-0059
-  and ADR-0040 amendments).
+  EMPTY_SOLUTION, CLIENT_CLOSED, INVALID_CONFIG, PROVIDER.
 - No `provider_code` attribute; the message travels via standard Exception
   machinery; `raw_response` preserves the verbatim provider bytes.
-- No `SolveCancelledError` (ADR-0016); no `UnknownTaskError` (ADR-0050).
+- No `SolveCancelledError`; no `UnknownTaskError`.
 - Wrong-provider challenge or TaskRef passed to a client: `TypeError`,
-  raised pre-flight, no network traffic (ADR-0045).
+  raised pre-flight, no network traffic.
 - HTTP 200 with unparseable body or wrong-shape JSON: `ProviderError` with
-  `raw_response` preserved and the parse failure chained as `__cause__`
-  (ADR-0040).
+  `raw_response` preserved and the parse failure chained as `__cause__`.
 - Chaining discipline: every wrapped cause uses `raise ... from cause`.
-  Event-handler exceptions propagate raw (ADR-0018).
-- Principle: **status queries answer, operations raise** (ADR-0050).
+  Event-handler exceptions propagate raw.
+- Principle: **status queries answer, operations raise**.
 
 ## 7. Solve flow and behavior
 
@@ -537,26 +526,26 @@ solve(challenge, provider=None, time=None, retry=None, on_event=None) -> TaskRes
         kind base + provider="name" -> that adapter (TypeError if unknown,
             UnsupportedChallengeError if kind unsupported)
         kind base + provider=None -> uniform random choice among supporting
-            adapters (ADR-0064); upcast to concrete class before build_payload
+            adapters; upcast to concrete class before build_payload
     submit phase:
         build payload (adapter, pure)
         POST createTask
           - pre-send failure (DNS, refused, TLS, connect-timeout): retry
           - received 500/503: retry
-           - rate limit (429 / provider payload): retry, RateLimitError on exhaustion (ADR-0059)
+           - rate limit (429 / provider payload): retry, RateLimitError on exhaustion
            - busy/no-slots payloads (ERROR_NO_SLOT_AVAILABLE etc.): retry,
-             ServiceBusyError on exhaustion (ADR-0059 amendment)
+             ServiceBusyError on exhaustion
           - read timeout, reset-after-send, 502/504: fail fast NetworkError
           - backoff: full jitter, base 1s, cap 30s, max 3 attempts
      poll phase:
          initial poll_delay before first poll (per-kind; skipped for stale
            tickets in wait() and never applied in wait_ref/get_task_status;
-           counted within total_timeout — ADR-0030 amendment)
+           counted within total_timeout)
          POST getTaskResult every poll_interval
            - transient failures tolerated, bounded by total_timeout
            - NO_SOLUTION response -> NoSolutionError (no auto-resubmit)
-           - UNKNOWN (task not found) -> ProviderError, fail fast (ADR-0058)
-           - solved-but-empty payload -> EmptySolutionError (ADR-0040 amendment)
+           - UNKNOWN (task not found) -> ProviderError, fail fast
+           - solved-but-empty payload -> EmptySolutionError
     terminal:
         READY -> TaskResult[T] (emit RESULT_RECEIVED)
         budget exhausted -> TaskTimeoutError (emit RESULT_FAILED)
@@ -564,15 +553,15 @@ solve(challenge, provider=None, time=None, retry=None, on_event=None) -> TaskRes
 ```
 
 - `total_timeout` covers submit attempts + backoff + polling, starting at the
-  `solve()` call (ADR-0010). Enforced internally via `asyncio.timeout()` on
+  `solve()` call. Enforced internally via `asyncio.timeout()` on
   the async side, converted to `TaskTimeoutError` at our scope boundary
   only; external cancellation passes through untouched.
 - Aux operations (`get_balance`, `get_task_status`, `report_bad_result`,
   `report_good_result`, `get_abandoned_tasks`) use the **same** retry
-  policy as submission (ADR-0011).
-- Polling only; no webhooks (ADR-0015).
+  policy as submission.
+- Polling only; no webhooks.
 
-### Two-phase operations (ADR-0067)
+### Two-phase operations
 
 `solve() = submit() + wait()`, exposed as separate calls on both tiers:
 
@@ -582,24 +571,24 @@ result = solver.wait(ticket, timeout=None)                     # -> TaskResult[T
 status = solver.wait_ref(TaskRef(...), timeout=120)            # -> TaskStatusResult, answers (PENDING on budget out)
 ```
 
-- `submit` routes exactly like `solve()` (ADR-0064); bounded by the
+- `submit` routes exactly like `solve()`; bounded by the
   retry policy only — takes `retry=` (RetryConfig) and `on_event=`
   (it emits SUBMIT_REQUESTED/SUBMIT_ACCEPTED/SUBMIT_FAILED), but **no
   `time=`**: submission is not bounded by a total budget, only by
-  retries (ADR-0067).
+  retries.
 - `wait`: operation semantics — `TaskResult[T]` typed, raises
-  (`NoSolutionError`, UNKNOWN -> `ProviderError` per ADR-0058,
+  (`NoSolutionError`, UNKNOWN -> `ProviderError`,
   `TaskTimeoutError`); clock starts at the call, default = per-kind
-  `total_timeout` (ADR-0030) via the merge chain. Fast path (ADR-0075):
+  `total_timeout` via the merge chain. Fast path:
   a ticket with `instant_answer` set returns immediately — no poll, no delay;
   `wait_ref`/`get_task_status` never see the field and poll the provider
   (first poll answers READY).
 - `wait_ref`: query semantics — polls until terminal or budget out
   (returns PENDING `TaskStatusResult` on exhaustion).
-- `get_task_status` unchanged: single-shot (ADR-0050).
+- `get_task_status` unchanged: single-shot.
 - Events: `SUBMIT_ACCEPTED` at submit; `RESULT_RECEIVED`/`RESULT_FAILED`
-  at wait's terminal state; never-waited tickets eventless (ADR-0018 as amended).
-  Deferral is not abandonment (ADR-0038 as amended): the registry
+  at wait's terminal state; never-waited tickets eventless.
+  Deferral is not abandonment: the registry
   records only cancelled/orphaned waits. Billing caveat: solved but
   uncollected tasks are billed by the provider.
 
@@ -611,15 +600,14 @@ status = solver.wait_ref(TaskRef(...), timeout=120)            # -> TaskStatusRe
 | `get_balance(provider)` | provider discriminator: instance / class / provider string; returns `Decimal` USD | implicit provider |
 | `get_task_status(task)` | `TaskRef` | `int \| TaskRef` |
 | `report_bad_result(task)` | `TaskRef` | `TaskRef \| int` (returns bool, symmetric with report_good_result) |
-| `report_good_result(task)` | `TaskRef` | `TaskRef \| int` (ADR-0068; returns bool, feeds worker quality routing where supported) |
+| `report_good_result(task)` | `TaskRef` | `TaskRef \| int` (returns bool, feeds worker quality routing where supported) |
 | `get_abandoned_tasks()` | snapshot `tuple[TaskRef, ...]` | same |
 
 Report-bad coverage differs per provider and captcha kind; adapters enforce
 the support matrix pre-flight and raise `UnsupportedChallengeError` where the
-provider lacks coverage (ADR-0057). Balance is pinned to USD `Decimal`
-(ADR-0040).
+provider lacks coverage. Balance is pinned to USD `Decimal`.
 
-### Cancellation (ADR-0016)
+### Cancellation
 
 - `asyncio.CancelledError` propagates untouched; never swallowed, never
   substituted.
@@ -629,8 +617,10 @@ provider lacks coverage (ADR-0057). Balance is pinned to USD `Decimal`
   via `get_task_status` later.
 - Sync side: `KeyboardInterrupt` propagates naturally.
 
-### Client lifecycle (ADR-0033)
+### Client lifecycle
 
+- Clients are safe to share: async clients across concurrent tasks, sync
+  clients across threads.
 - `close()` / `aclose()`: idempotent; context managers on all clients.
 - Eager httpx construction at `__init__`; no lazy init.
 - Use after close: any operation raises `ClientClosedError`.
@@ -642,27 +632,27 @@ provider lacks coverage (ADR-0057). Balance is pinned to USD `Decimal`
 - Async close: cancels in-flight tasks (clean CancelledError propagation),
   then closes connections.
 - The abandoned-task registry **survives** close; `get_abandoned_tasks()` remains
-  readable afterward (ADR-0038).
+  readable afterward.
 
-### Abandoned-task registry (ADR-0038)
+### Abandoned-task registry
 
 - Typed entries (TaskRef + abandoned-at metadata); thread-safe append-only
   storage; `get_abandoned_tasks()` returns a snapshot tuple, never a live list.
 - Bounded: default cap 1000, one WARNING log per eviction, cap configurable
   client-side (`abandoned_registry_limit`), `None` = unbounded.
-- Per-client, best-effort, **advisory** (ADR-0060): entries removed when a
+- Per-client, best-effort, **advisory**: entries removed when a
   same-client `get_task_status` reaches a terminal state; cleared never
   (survives close); cross-client reclaim leaves stale entries (harmless,
   bounded).
 - No automatic reclaim loop; the caller drives reclamation:
   snapshot `get_abandoned_tasks()` -> new client with the same adapters ->
-  `get_task_status(ref)` per entry -> terminal states are answers
-  (ADR-0050, ADR-0056); persist TaskRefs to survive restarts.
+  `get_task_status(ref)` per entry -> terminal states are answers;
+  persist TaskRefs to survive restarts.
 
 ## 8. Logging and events
 
 - One flat logger: `logging.getLogger("unicaptcha")`. No per-instance or
-  hierarchical logger names (ADR-0018; hierarchical names deferred).
+  hierarchical logger names.
 - Client identity, when needed, travels as context: optional client `name`
   in messages / `extra` fields, never as logger names.
 - Handlers are called inline: awaited-if-awaitable (async), direct call in
@@ -693,7 +683,7 @@ unicaptcha/
     events.py          # TaskEvent
     types.py           # public model vocabulary (TaskResult, TaskStatusResult, TaskRef,
                        # Proxy, SecretStr, configs, kind bases re-exported)
-    challenge/         # abstract challenge kind bases (ADR-0048)
+    challenge/         # abstract challenge kind bases
         base.py        # BaseChallenge
         image.py       # ImageChallenge
         text.py        # TextChallenge
@@ -703,7 +693,7 @@ unicaptcha/
         funcaptcha.py  # FunCaptchaChallenge
         geetest.py     # GeeTestV3Challenge, GeeTestV4Challenge
         turnstile.py   # TurnstileChallenge
-    solution/          # abstract solution kind bases (ADR-0035)
+    solution/          # abstract solution kind bases
         base.py        # BaseSolution
         image.py       # ImageSolution
         text.py        # TextSolution
@@ -717,7 +707,7 @@ unicaptcha/
         twocaptcha/    # challenge.py, solution.py, adapter.py, client.py
         anticaptcha/
         capmonster/
-        capsolver/     # ADR-0071
+        capsolver/
     _internal/         # engine, http layer implementation, clock, scrubbing,
                        # config resolution (_internal/config.py)
 ```
@@ -725,7 +715,7 @@ unicaptcha/
 - Import model: **eager**. `import unicaptcha` pre-loads provider packages;
   root exposes core vocabulary; provider classes require explicit subpackage
   imports (`from unicaptcha.provider.twocaptcha import ...`).
-- Naming rule (ADR-0036 amendment): root package **files** are plural
+- Naming rule: root package **files** are plural
   (`types.py`, `errors.py`, `events.py`); root package **directories** are
   singular (`challenge/`, `solution/`, `provider/`, `_internal/`); everything
   inside a provider package is singular, one file per concern
@@ -741,11 +731,10 @@ unicaptcha/
   raise mapped provider errors without touching `_internal`. Everything
   under `_internal/` plus module privates are implementation details. The
   HTTP layer is exposed as a public **Protocol** (what may be injected),
-  while its implementation stays internal (ADR-0041).
+  while its implementation stays internal.
 - Naming: universal `Solver` / `AsyncSolver`; facades
   `<Provider>Client` / `Async<Provider>Client`; challenges
-  `<Provider><Kind>Challenge`; solutions `<Provider><Kind>Solution`
-  (ADR-0036).
+  `<Provider><Kind>Challenge`; solutions `<Provider><Kind>Solution`.
 - Facade methods: `solve_image`, `solve_text`, `solve_recaptcha_v2`,
   `solve_recaptcha_v3`, `solve_hcaptcha`, `solve_funcaptcha`,
   `solve_geetest_v3`, `solve_geetest_v4`, `solve_turnstile` — one per kind,
@@ -753,7 +742,7 @@ unicaptcha/
   named identically on both tiers (`get_balance`, `get_task_status`,
   `report_bad_result`, `report_good_result`, `get_abandoned_tasks`).
 
-### Adapter SDK (ADR-0041)
+### Adapter SDK
 
 ```python
 class MyServiceAdapter(AntiCaptchaCompatAdapterBase):   # or BaseAdapter for divergent protocols
@@ -764,53 +753,55 @@ class MyServiceAdapter(AntiCaptchaCompatAdapterBase):   # or BaseAdapter for div
     challenges: ClassVar[frozenset[type[BaseChallenge]]]
     default_task_config: ClassVar[...]        # per-kind timing defaults; optional
     endpoints: ClassVar[Endpoints]             # compat-family default; all-or-nothing
-                                               # override (ADR-0073): submit,
+                                               # override: submit,
                                                # get_task_status, get_balance,
                                                # report_good_result, report_bad_result
 
     def __init__(self, api_key: SecretStr | str, base_url: str | None = None,
-                 referral: bool | str = True): ...   # referral per ADR-0072
+                 referral: bool | str = True): ...   # referral
     def build_payload(self, challenge) -> dict[str, Any]: ...
     def parse_submit_response(self, raw: bytes) -> SubmitAccepted: ...
                                            # SubmitAccepted{task_id: int | str, instant_answer: ParsedTask | None}
-                                           # (ADR-0075); instant_answer set iff createTask answered inline
-    def parse_task_status(self, raw: bytes) -> ParsedTask: ...   # pending|ready|unsolvable|unknown (ADR-0058):
+                                           # instant_answer set iff createTask answered inline
+    def parse_task_status(self, raw: bytes) -> ParsedTask: ...   # pending|ready|unsolvable|unknown
                                            # ParsedTask{state, solution, cost, raw, detail} — public
-                                           # vocabulary per ADR-0075
+                                           # public vocabulary
     def parse_balance(self, raw: bytes) -> Decimal: ...
     def report_bad_supported(self, challenge_type) -> bool: ...
     def build_report_bad(self, task: TaskRef) -> dict[str, Any]: ...
     def parse_report_bad(self, raw: bytes) -> bool: ...
-    def report_good_supported(self, challenge_type) -> bool: ...   # ADR-0068
+    def report_good_supported(self, challenge_type) -> bool: ...
     def build_report_good(self, task: TaskRef) -> dict[str, Any]: ...
     def parse_report_good(self, raw: bytes) -> bool: ...
     def map_provider_error(self, raw: bytes) -> tuple[ErrorKind, str]: ...
 ```
 
 - Registration: `Solver(adapters=[MyServiceAdapter(...)])`.
-  Non-adapter objects (e.g. facades) raise `TypeError` at construction
-  (ADR-0053).
-- `BaseAdapter` is a public ABC (ADR-0053): `provider` (ADR-0055),
+  Non-adapter objects (e.g. facades) raise `TypeError` at construction.
+- `BaseAdapter` is a public ABC: `provider`,
   `challenges`, and
   the translation methods are abstract; `__init__` (api_key storage,
-  `base_url` defaulting), key-masking `repr` (ADR-0014), and the
-  report default-unsupported pairs (bad + good, ADR-0068) are
+  `base_url` defaulting), key-masking `repr`, and the
+  report default-unsupported pairs (bad + good) are
   concrete.
 - Third-party facades: author-written composition of a universal client,
   following the documented pattern; no generation machinery (rejected:
   kills static typing).
 - The test suite contains a **reference third-party adapter** ("myservice")
   implemented against public API only; CI enforces it never imports
-  `_internal` (ADR-0046).
+  `_internal`.
+- Adapter parse methods accept keyword-only `challenge_type=None` (the
+  submitted class, carried by `TaskTicket`) and treat it as authoritative
+  over shape dispatch.
 
 ## 10. Infrastructure
 
 - **Python**: 3.11+ floor; also the async-side requirement for
-  `asyncio.timeout()` internals (ADR-0004).
+  `asyncio.timeout()` internals.
 - **Typing**: fully annotated, `py.typed`, mypy strict + pyright strict in
   CI.
 - **Build**: hatchling; version single-sourced from
-  `unicaptcha/_version.py`; `unicaptcha.__version__` exposed (ADR-0046).
+  `unicaptcha/_version.py`; `unicaptcha.__version__` exposed.
 - **Lint/format**: ruff (E, W, F, I, B, UP, SIM, RUF; target py311; 88
   cols). ANN rejected (type checkers cover it).
 - **Tests**: pytest + pytest-asyncio (strict mode) + respx (HTTP mocked at
@@ -823,9 +814,9 @@ class MyServiceAdapter(AntiCaptchaCompatAdapterBase):   # or BaseAdapter for div
   Python 3.11/3.12/3.13/3.14 x {Linux, macOS}, blocking; 3.14t
   (free-threaded) x Linux informational (`continue-on-error`), promotable.
   Coverage informational only. Release consistency checks: tag ==
-  pyproject version == matching CHANGELOG section (ADR-0021, ADR-0022).
+  pyproject version == matching CHANGELOG section.
 - **Dependencies**: runtime `httpx>=0.27` only. Dev group: ruff, mypy,
-  pyright, pytest, pytest-asyncio, respx, pytest-cov, slotscheck
-  (ADR-0019). No HTTP/2; TLS customization via httpx client injection only.
+  pyright, pytest, pytest-asyncio, respx, pytest-cov, slotscheck.
+  No HTTP/2; TLS customization via httpx client injection only.
 - **Versioning/licensing**: SemVer from 0.1.0, static bump; manual
   Keep-a-Changelog; MIT.

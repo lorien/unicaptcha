@@ -68,7 +68,7 @@ omit = ["tests/*"]
 
 [tool.coverage.report]
 show_missing = true
-# Informational only (ADR-0047): no fail_under gate.
+# Informational only: no fail_under gate.
 
 [dependency-groups]
 dev = [

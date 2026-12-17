@@ -1,5 +1,5 @@
 """Deterministic engine timing tests via the injectable clock/sleep seam
-(task 16, ADR-0033 / architecture.md §10).
+(task 16, architecture.md §10).
 
 A ``FakeClock`` advances time instantly, so backoff, poll cadence, and
 timeout budgets are asserted against exact fake-clock state rather than
@@ -57,7 +57,7 @@ STATUS = f"{BASE}/getTaskResult"
 
 class TimingAdapter(BaseAdapter):
     """Adapter with **no** ``default_task_config``: per-kind timing comes
-    from the built-in ADR-0030 table. Accepts every challenge kind and is
+    from the built-in table. Accepts every challenge kind and is
     respx-scripted per test."""
 
     provider = "timing"

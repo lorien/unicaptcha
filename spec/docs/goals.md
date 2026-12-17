@@ -52,19 +52,18 @@ Parked/future work beyond v1 is tracked as tasks in [plan.md](plan.md).
 ## v1 scope
 
 - Providers: 2Captcha (modern JSON API), Anti-Captcha, CapMonster Cloud,
-  Capsolver (ADR-0071).
+  Capsolver.
 - CAPTCHA kinds: image, text, reCAPTCHA v2 (checkbox + invisible),
   reCAPTCHA v3, hCaptcha, FunCaptcha, GeeTest v3, GeeTest v4,
-  Cloudflare Turnstile (ADR-0070, ADR-0074; reCAPTCHA Enterprise via
-  flags on v2/v3).
-- Python: 3.11+ (all alive versions; see ADR-0004).
+  Cloudflare Turnstile (reCAPTCHA Enterprise via flags on v2/v3).
+- Python: 3.11+ (all alive versions).
 - Runtime dependencies: httpx only.
 - Distribution: PyPI package `unicaptcha`; MIT license.
-- Documentation: README only for v1; this spec directory is the internal
-  design record.
+- Documentation: a MkDocs static site built from docs/; the README remains
+  the PyPI/GitHub landing page.
 
 ## Status
 
 Highly experimental. Pre-1.0. No public API stability is promised, even for
-the documented surface. The public/internal boundary (ADR-0041) communicates
+the documented surface. The public/internal boundary communicates
 intent, not commitment.

@@ -1,8 +1,7 @@
-"""Internal asynchronous TaskEngine (ADR-0010/0011/0016/0018/0030/0050/
-0058/0067/0075). Async-native: budgets are clock deadlines checked between
-awaits (mirroring the sync engine), so an injected clock + sleep seam makes
-timing tests fully deterministic; external cancellation passes through
-untouched (ADR-0016)."""
+"""Internal asynchronous TaskEngine. Async-native: budgets are clock deadlines
+checked between awaits (mirroring the sync engine), so an injected clock +
+sleep seam makes timing tests fully deterministic; external cancellation
+passes through untouched."""
 
 from __future__ import annotations
 
@@ -59,7 +58,7 @@ _R = TypeVar("_R")
 class AsyncTaskEngine(Generic[_T]):
     """Async-native engine. Cancellation propagates untouched; registry
     mutations (commit 3) are synchronous so they are safe during
-    cancellation unwinding (ADR-0016)."""
+    cancellation unwinding."""
 
     def __init__(
         self,
@@ -82,8 +81,8 @@ class AsyncTaskEngine(Generic[_T]):
         self._registry = AbandonedTaskRegistry(limit=abandoned_registry_limit)
 
     async def aclose(self) -> None:
-        """Idempotent. In-flight tasks are cancelled by the client
-        (ADR-0033); the registry survives and remains readable."""
+        """Idempotent. In-flight tasks are cancelled by the client;
+        the registry survives and remains readable."""
         self._closed = True
         await self._transport.aclose()
 
@@ -180,10 +179,10 @@ class AsyncTaskEngine(Generic[_T]):
         start: float,
         parse: Callable[[bytes], _R],
     ) -> _R:
-        """POST with the submit-phase retry policy (ADR-0011), then parse.
+        """POST with the submit-phase retry policy, then parse.
 
         Events are emitted only when a handler is given; aux operations
-        pass ``None`` (eventless, ADR-0018).
+        pass ``None`` (eventless).
         """
         attempt = 0
         while True:
@@ -436,7 +435,7 @@ class AsyncTaskEngine(Generic[_T]):
                 )
             )
 
-    # -- aux operations (ADR-0013, ADR-0050, ADR-0067) -------------------
+    # -- aux operations -------------------
 
     async def wait_ref(
         self,
@@ -446,8 +445,8 @@ class AsyncTaskEngine(Generic[_T]):
         timeout: float | None = None,
     ) -> TaskStatusResult:
         """Poll until a terminal state or budget out; answers, never raises
-        on provider outcomes (PENDING result on exhaustion, ADR-0067).
-        Never applies a poll delay (ADR-0030)."""
+        on provider outcomes (PENDING result on exhaustion).
+        Never applies a poll delay."""
         self._check_open()
         total = timeout if timeout is not None else GENERIC_TIMING.total_timeout
         deadline = self._clock.monotonic() + total
@@ -488,7 +487,7 @@ class AsyncTaskEngine(Generic[_T]):
     async def get_task_status(
         self, adapter: BaseAdapter, ref: TaskRef
     ) -> TaskStatusResult:
-        """Single-shot status query; answers (ADR-0050)."""
+        """Single-shot status query; answers."""
         self._check_open()
         retry_cfg = resolve_retry(self._client_retry, None)
         url = join_url(adapter.base_url, adapter.endpoints.get_task_status)

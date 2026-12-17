@@ -1,4 +1,4 @@
-"""Task lifecycle events (ADR-0018, as amended).
+"""Task lifecycle events.
 
 ``TaskEvent`` describes what just happened in a task's life. Every solve
 invocation ends in exactly one terminal event — ``PRE_FLIGHT_FAILED``,
@@ -32,11 +32,11 @@ class TaskEventKind(Enum):
 
 @dataclass(frozen=True, slots=True)
 class TaskEvent:
-    """An observation about a task's lifecycle (ADR-0018).
+    """An observation about a task's lifecycle.
 
-    ``error_kind`` is set only on the terminal failure kinds (see the
-    per-kind matrix in ADR-0018); it is ``None`` on in-progress and success
-    kinds, and ``None`` on ``PRE_FLIGHT_FAILED`` caused by a wrong-provider
+    ``error_kind`` is set only on the terminal failure kinds; it is
+    ``None`` on in-progress and success kinds, and ``None`` on
+    ``PRE_FLIGHT_FAILED`` caused by a wrong-provider
     ``TypeError``. ``cost`` is set only on ``RESULT_RECEIVED`` (the solved
     task's price in the adapter's currency); it is ``None`` elsewhere.
     ``detail`` never carries credentials.

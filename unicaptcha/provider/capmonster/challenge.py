@@ -1,6 +1,6 @@
-"""Concrete CapMonster challenges (ADR-0006, ADR-0076 CapMonster table).
+"""Concrete CapMonster challenges.
 
-CapMonster is **proxyless-only** (ADR-0012): no challenge carries a proxy
+CapMonster is **proxyless-only**: no challenge carries a proxy
 field anywhere. Task types are single names (no proxyless/proxy split)
 except reCAPTCHA v3's separate ``RecaptchaV3EnterpriseTask``.
 """
@@ -160,7 +160,7 @@ class CapMonsterGeeTestV4Challenge(GeeTestV4Challenge):
 class CapMonsterTurnstileChallenge(TurnstileChallenge):
     """Cloudflare Turnstile. v1 supports ``cloudflare_task_type="token"``
     only: ``cf_clearance``/``wait_room`` need a proxy, impossible under
-    the proxyless rule (ADR-0076)."""
+    the proxyless rule."""
 
     cloudflare_task_type: str | None = field(kw_only=True, default=None)
     html_page_base64: str | None = field(kw_only=True, default=None)

@@ -1,4 +1,4 @@
-"""Solver.auto_solve / AsyncSolver.auto_solve tests (ADR-0077)."""
+"""Solver.auto_solve / AsyncSolver.auto_solve tests."""
 
 from __future__ import annotations
 

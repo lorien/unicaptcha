@@ -1,4 +1,4 @@
-"""reCAPTCHA v2 solution kind base (ADR-0035)."""
+"""reCAPTCHA v2 solution kind base."""
 
 from __future__ import annotations
 

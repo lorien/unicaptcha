@@ -70,7 +70,7 @@ class TestUnicaptchaError:
 
 class TestHierarchy:
     def test_one_to_one_kind_mapping(self) -> None:
-        # ADR-0009 1:1 invariant: class minus Error == SCREAMING_SNAKE kind.
+        # 1:1 invariant: class minus Error == SCREAMING_SNAKE kind.
         for kind, cls in _LEAF_KINDS:
             assert cls("boom").kind is kind
 

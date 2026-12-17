@@ -1,4 +1,4 @@
-"""Live 2Captcha integration tests against real workers (ADR-0019).
+"""Live 2Captcha integration tests against real workers.
 
 Gated by the ``integration`` marker: deselected by default
 (``addopts = -m 'not integration'``). Requires a real API key in

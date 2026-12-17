@@ -1,4 +1,4 @@
-"""README consistency guards (ADR-0023: README-only docs for v1).
+"""README consistency guards.
 
 Prose-only checks that the README stays in sync with the shipped API:
 the nine-kind v1 taxonomy and the real (singular ``provider``) import

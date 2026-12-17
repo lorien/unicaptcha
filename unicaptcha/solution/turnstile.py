@@ -1,4 +1,4 @@
-"""Turnstile solution kind base (ADR-0035, ADR-0074)."""
+"""Turnstile solution kind base."""
 
 from __future__ import annotations
 

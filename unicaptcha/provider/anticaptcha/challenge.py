@@ -1,4 +1,4 @@
-"""Concrete Anti-Captcha challenges (ADR-0006, ADR-0076 Anti-Captcha table).
+"""Concrete Anti-Captcha challenges.
 
 Universal kind-base fields are inherited; the classes below add only the
 provider-specific keyword-only extras serialized into ``createTask``
@@ -120,7 +120,7 @@ class AntiCaptchaHCaptchaChallenge(HCaptchaChallenge):
 
 @dataclass(frozen=True, slots=True)
 class AntiCaptchaFunCaptchaChallenge(FunCaptchaChallenge):
-    """Arkose Labs FunCaptcha extras (ADR-0076: data blob + subdomain)."""
+    """Arkose Labs FunCaptcha extras (data blob + subdomain)."""
 
     data: str | None = field(kw_only=True, default=None)
     service_url: str | None = field(kw_only=True, default=None)

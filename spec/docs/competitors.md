@@ -2,20 +2,19 @@
 
 GitHub survey (2026-08-24, GitHub search API) of universal
 multi-provider CAPTCHA-solving client libraries — the niche unicaptcha
-targets. Complements the unicaps/anycaptcha analyses recorded in ADRs
-0019, 0034, 0040, 0067-0072.
+targets. Complements the unicaps/anycaptcha analyses in this spec.
 
 ## Python (contested market)
 
 The only ecosystem with real universal libraries.
 
 - **sergey-scat/unicaps** (234★) — the reference incumbent; analyzed
-  throughout our ADRs. Sync + async clients, 10 kinds, 6 services
+  throughout this spec. Sync + async clients, 10 kinds, 6 services
   (2Captcha, RuCaptcha, Anti-Captcha, azcaptcha, cap.guru, DBC).
   `CaptchaSolver(CaptchaSolvingService.TWOCAPTCHA, api_key=...)`,
   per-kind convenience methods, `solved.report_good()`, cost metadata.
   Effectively dormant: last push 2025-05 (>1 year). Source of the
-  known-bug pattern our ADR-0019/0034 test commitments target
+  known-bug pattern our test commitments target
   (annotations that lie; truthiness cost check turning 0 into None;
   dead payload fields).
 - **alenkimov/anycaptcha** (46★) — spiritual successor ("special

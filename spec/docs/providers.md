@@ -1,6 +1,6 @@
 # Supported providers
 
-The v1 provider set (ADR-0001, amended by ADR-0071): four services speaking
+The v1 provider set: four services speaking
 the JSON-family `createTask` / `getTaskResult` protocol.
 
 ## 2Captcha

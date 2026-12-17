@@ -363,7 +363,7 @@ def test_solution_shape_dispatch() -> None:
     assert isinstance(v2, TwoCaptchaRecaptchaV2Solution)
     # 2Captcha documents the *same* v2 and v3 solution shape
     # (`gRecaptchaResponse` + `token`), so the submitted challenge kind is
-    # authoritative when the engine supplies it (ADR-0079).
+    # authoritative when the engine supplies it.
     v2_ctx = a._solution_from(
         {"gRecaptchaResponse": "g", "token": "t"},
         challenge_type=TwoCaptchaRecaptchaV2Challenge,
@@ -463,7 +463,7 @@ def test_sync_facade_solve_happy_path(fast_time, fast_retry) -> None:
 
 @respx.mock
 def test_solve_recaptcha_v2_invisible_solution_is_v2(fast_time, fast_retry) -> None:
-    """Regression (ADR-0079): 2Captcha/RuCaptcha answers reCAPTCHA v2
+    """Regression: 2Captcha/RuCaptcha answers reCAPTCHA v2
     (including invisible) with the same ``gRecaptchaResponse`` + ``token``
     shape it uses for v3; the submitted kind must decide the type."""
     respx.post(CREATE).mock(

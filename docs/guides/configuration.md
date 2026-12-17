@@ -26,7 +26,7 @@ client = Solver(
 
 ### Default budgets
 
-When unspecified, per-kind defaults apply (ADR-0030), as
+When unspecified, per-kind defaults apply, as
 `poll_delay / poll_interval / total_timeout`:
 
 | Kind | `poll_delay` | `poll_interval` | `total_timeout` |

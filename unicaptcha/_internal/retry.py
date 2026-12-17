@@ -1,4 +1,4 @@
-"""Submit-phase retry classification (ADR-0011, ADR-0059)."""
+"""Submit-phase retry classification."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ def is_presend(exc: NetworkError) -> bool:
 
     Pre-send (``httpx.ConnectError`` / ``ConnectTimeout``) is retryable;
     after-send failures (read timeout, reset) are ambiguous and fail fast
-    (ADR-0011). The transport chains the httpx exception as ``__cause__``.
+    The transport chains the httpx exception as ``__cause__``.
     """
     return isinstance(exc.__cause__, (httpx.ConnectError, httpx.ConnectTimeout))
 

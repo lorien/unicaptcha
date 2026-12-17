@@ -1,4 +1,4 @@
-"""Concrete Capsolver solutions (ADR-0035, ADR-0056).
+"""Concrete Capsolver solutions.
 
 Capsolver returns raw ``solution`` dicts; the SDK performs no
 worker-context capture, so subclasses add no fields.

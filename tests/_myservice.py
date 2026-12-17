@@ -1,4 +1,4 @@
-"""Reference third-party adapter (ADR-0046).
+"""Reference third-party adapter.
 
 ``MyServiceAdapter`` implements the public adapter SDK contract exactly as
 an external author would: **public imports only, never
@@ -68,7 +68,7 @@ class MyServiceRecaptchaV2Challenge(RecaptchaV2Challenge):
 
 class MyServiceAdapter(BaseAdapter):
     """A minimal-but-complete third-party adapter speaking the JSON-family
-    ``createTask``/``getTaskResult`` protocol (ADR-0001 shape family).
+    ``createTask``/``getTaskResult`` protocol (shape family).
 
     Written to show every contract hook an external adapter may touch:
     payload building, 4-state status parsing, the submit-ready fast path,
@@ -201,7 +201,7 @@ class MyServiceAdapter(BaseAdapter):
         }.get(code, ErrorKind.PROVIDER)
         return kind, message
 
-    # -- report pairs (ADR-0068) ------------------------------------------
+    # -- report pairs ------------------------------------------
 
     def report_bad_supported(self, challenge_type: type[BaseChallenge]) -> bool:
         return True

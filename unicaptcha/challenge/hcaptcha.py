@@ -1,4 +1,4 @@
-"""hCaptcha challenge kind base (ADR-0048, ADR-0064, ADR-0070)."""
+"""hCaptcha challenge kind base."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from unicaptcha.solution.hcaptcha import HCaptchaSolution
 
 @dataclass(frozen=True, slots=True)
 class HCaptchaChallenge(BaseChallenge):
-    """hCaptcha challenge (ADR-0066 call style)."""
+    """hCaptcha challenge (call style)."""
 
     sitekey: str = field(kw_only=True)
     pageurl: str = field(kw_only=True)

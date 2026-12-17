@@ -1,4 +1,4 @@
-"""Client usage statistics via an ``on_event``-fed collector (ADR-0018).
+"""Client usage statistics via an ``on_event``-fed collector.
 
 A ``StatsCollector`` is a sync ``on_event`` handler: pass
 ``collector.on_event`` to ``Solver`` / ``AsyncSolver`` (constructor or
@@ -15,8 +15,8 @@ per solve invocation):
 Cost totals are currency-safe: ``ProviderUsage.cost`` sums only one
 adapter's costs (one currency per adapter instance), and
 ``UsageStats.cost_totals`` keys totals by currency code — there is never
-a blind cross-currency sum (ADR-0040). A ``threading.Lock`` keeps the
-counters safe for concurrent solves (ADR-0027 thread-safe client).
+a blind cross-currency sum. A ``threading.Lock`` keeps the
+counters safe for concurrent solves (thread-safe client).
 """
 
 from __future__ import annotations
@@ -64,7 +64,7 @@ class ProviderUsage:
 
 @dataclass(frozen=True, slots=True)
 class UsageStats:
-    """Immutable usage snapshot (ADR-0040 currency-safe costs)."""
+    """Immutable usage snapshot (currency-safe costs)."""
 
     solved: int
     failed: int

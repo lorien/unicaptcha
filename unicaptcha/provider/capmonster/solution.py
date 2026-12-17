@@ -1,4 +1,4 @@
-"""Concrete CapMonster solutions (ADR-0035, ADR-0056).
+"""Concrete CapMonster solutions.
 
 CapMonster returns raw ``solution`` dicts with no worker-context extras
 (the SDK performs no userAgent/respKey capture), so subclasses add no

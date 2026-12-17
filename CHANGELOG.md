@@ -11,14 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Auto mode (ADR-0077): `unicaptcha.detect` with `detect(html, pageurl)`
+- Auto mode: `unicaptcha.detect` with `detect(html, pageurl)`
   finds the captchas a page uses from its HTML source (reCAPTCHA v2/v3,
   hCaptcha, Turnstile, FunCaptcha, GeeTest v3/v4), and
   `Solver.auto_solve` / `AsyncSolver.auto_solve` solve the first match
   and return an `AutoSolveResult` with a `fill` map of DOM selectors to
   the solved values. `NoCaptchaDetectedError` (new `ErrorKind.
   NO_CAPTCHA_DETECTED`) is raised when nothing is detected. Provider
-  solution reprs no longer leak full tokens (ADR-0034).
+  solution reprs no longer leak full tokens.
 - The `geetest_v3` and `funcaptcha` examples are documented as
   illustrative: the GeeTest v3 demo `challenge` is single-use and
   Arkose's public demo blob is not worker-solvable, so those solves are
@@ -37,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- **Breaking (currency-aware costs, ADR-0040):** money now carries its
+- **Breaking (currency-aware costs):** money now carries its
   currency. New public `Money(amount, currency)` type; `get_balance()`
   and `result.cost` return `Money` instead of a bare `Decimal`. The
   adapter resolves a per-service default from its `base_url` host
@@ -47,11 +47,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   or converts. `StatsCollector` now totals cost per provider and per
   currency (`UsageStats.cost_totals`), never mixing currencies.
 - 2Captcha/RuCaptcha solves now embed the project's registered `soft_id`
-  (5859) by default (ADR-0072): the provider pays the project a small
+  (5859) by default: the provider pays the project a small
   commission per solve. Pass `referral=False` to disable it, or
   `referral="<your-id>"` to credit your own software registration. Other
   providers have no registered id yet.
-- Adapter SDK (ADR-0079): `parse_submit_response` / `parse_task_status`
+- Adapter SDK: `parse_submit_response` / `parse_task_status`
   and the compat base's `_solution_from` accept an optional keyword-only
   `challenge_type`. The engine supplies the submitted challenge's class so
   adapters can disambiguate wire shapes that collide across kinds; direct
@@ -66,7 +66,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   carried `token` — notably v2 invisible (e.g. the Semrush login
   sitekey), which returned a `TwoCaptchaRecaptchaV3Solution`. The
   submitted kind now decides the solution type, on `solve()` and on the
-  two-phase `submit()`/`wait()` path alike (ADR-0079).
+  two-phase `submit()`/`wait()` path alike.
 
 ## [0.1.0] - 2026-09-04
 
@@ -81,8 +81,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `build_payload`) and the shared field helpers (`_decode`, `_decimal`,
   `_proxy_fields`, `_cookies`, `_soft_id`, `_single_token`, `_task_id`,
   ...). `unicaptcha.errors.error_from_kind` is now public so third-party
-  adapters can raise mapped provider errors without importing `_internal`
-  (ADR-0041). No behavior change. The Anti-Captcha proxy-hostname error
+  adapters can raise mapped provider errors without importing `_internal`.
+  No behavior change. The Anti-Captcha proxy-hostname error
   message no longer names the challenge class.
 
 ### Fixed

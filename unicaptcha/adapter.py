@@ -1,8 +1,8 @@
-"""The public adapter SDK contract (ADR-0041, ADR-0053).
+"""The public adapter SDK contract.
 
 ``BaseAdapter`` is the abstract base class every shipped and third-party
 adapter implements; ``Endpoints`` declares the request paths an adapter
-uses (ADR-0073). This module is part of the public surface and never
+uses. This module is part of the public surface and never
 imports ``unicaptcha._internal``.
 """
 
@@ -40,7 +40,7 @@ from unicaptcha.types import (
 
 @dataclass(frozen=True, slots=True)
 class Endpoints:
-    """Operation-keyed request paths (ADR-0073).
+    """Operation-keyed request paths.
 
     All fields are required: an adapter either inherits the JSON-family
     default on ``BaseAdapter.endpoints`` or declares a complete set — no
@@ -63,16 +63,16 @@ class BaseAdapter(ABC):
     are enforced at subclass creation.
 
     The concrete constructor wraps a plain ``str`` api_key into
-    ``SecretStr`` (ADR-0063), defaults ``base_url`` to
-    ``default_base_url``, and stores the trinary ``referral`` flag
-    (ADR-0072) — the base embeds nothing; shipped adapters serialize their
-    provider's affiliate field.
+    ``SecretStr``, defaults ``base_url`` to
+    ``default_base_url``, and stores the trinary ``referral`` flag — the
+    base embeds nothing; shipped adapters serialize their provider's
+    affiliate field.
     """
 
     provider: ClassVar[str]
     challenges: ClassVar[frozenset[type[BaseChallenge]]]
     default_base_url: ClassVar[str]
-    #: Default billing currency for this provider's service (ADR-0040).
+    #: Default billing currency for this provider's service.
     default_currency: ClassVar[str] = "USD"
     #: Canonical API host -> currency overrides (exact host match, no
     #: normalization). The twocaptcha adapter maps its RuCaptcha mirror.
@@ -96,7 +96,7 @@ class BaseAdapter(ABC):
             if not hasattr(cls, name):
                 raise TypeError(
                     f"{cls.__name__} must declare class attribute {name!r} "
-                    "(adapter SDK contract, ADR-0053)"
+                    "(adapter SDK contract)"
                 )
 
     def __init__(
@@ -133,10 +133,10 @@ class BaseAdapter(ABC):
         *,
         challenge_type: type[BaseChallenge] | None = None,
     ) -> SubmitAccepted:
-        """Parse a ``createTask`` response (ADR-0075).
+        """Parse a ``createTask`` response.
 
         ``challenge_type`` is the concrete class of the challenge that
-        produced the task (engine-provided context, ADR-0079); adapters
+        produced the task (engine-provided context); adapters
         use it to disambiguate solution shapes that collide across kinds
         (e.g. 2Captcha's identical reCAPTCHA v2/v3 answers). ``None``
         falls back to shape dispatch.
@@ -151,27 +151,27 @@ class BaseAdapter(ABC):
         challenge_type: type[BaseChallenge] | None = None,
     ) -> ParsedTask:
         """Parse a ``getTaskResult`` response into a four-state
-        ``ParsedTask`` (ADR-0058); ``challenge_type`` per
+        ``ParsedTask``; ``challenge_type`` per
         :meth:`parse_submit_response`."""
         ...
 
     @abstractmethod
     def parse_balance(self, raw: bytes) -> Decimal:
         """Parse a balance response into an exact ``Decimal`` (the amount
-        is in the adapter's declared ``currency``, ADR-0040)."""
+        is in the adapter's declared ``currency``)."""
         ...
 
     def build_task_status(self, task_id: int | str) -> dict[str, Any]:
-        """Build a ``getTaskResult`` request body (JSON-family default,
-        ADR-0001). Overridable by adapters for divergent protocols."""
+        """Build a ``getTaskResult`` request body (JSON-family default).
+        Overridable by adapters for divergent protocols."""
         return {
             "clientKey": self._api_key.get_secret_value(),
             "taskId": task_id,
         }
 
     def build_balance(self) -> dict[str, Any]:
-        """Build a ``getBalance`` request body (JSON-family default,
-        ADR-0001). Overridable by adapters for divergent protocols."""
+        """Build a ``getBalance`` request body (JSON-family default).
+        Overridable by adapters for divergent protocols."""
         return {"clientKey": self._api_key.get_secret_value()}
 
     @abstractmethod
@@ -194,8 +194,7 @@ class BaseAdapter(ABC):
         )
 
     def report_good_supported(self, challenge_type: type[BaseChallenge]) -> bool:
-        """Whether the provider accepts good reports for this kind
-        (ADR-0068)."""
+        """Whether the provider accepts good reports for this kind."""
         return False
 
     def build_report_good(self, task: TaskRef) -> dict[str, Any]:
@@ -221,8 +220,7 @@ class AntiCaptchaCompatAdapterBase(BaseAdapter):
     (``_build_task``) and solution dispatch (``_solution_from``).
 
     Public so third-party adapters speaking the Anti-Captcha-compatible
-    protocol can reuse it without touching ``unicaptcha._internal``
-    (ADR-0041 boundary).
+    protocol can reuse it without touching ``unicaptcha._internal``.
     """
 
     # Placeholder declarations satisfy the ``BaseAdapter`` subclass
@@ -237,7 +235,7 @@ class AntiCaptchaCompatAdapterBase(BaseAdapter):
     error_kinds: ClassVar[Mapping[str, ErrorKind]]
     #: Codes meaning "task address unknown" -> ``TaskStatus.UNKNOWN``.
     unknown_task_codes: ClassVar[frozenset[str]]
-    #: ADR-0072 affiliate id; ``None`` = not registered.
+    #: Affiliate id; ``None`` = not registered.
     project_soft_id: ClassVar[int | None] = None
 
     @abstractmethod
@@ -252,13 +250,13 @@ class AntiCaptchaCompatAdapterBase(BaseAdapter):
         challenge_type: type[BaseChallenge] | None = None,
     ) -> Any:
         """Provider-specific solution dispatch, shape-keyed with optional
-        challenge-kind context (ADR-0079)."""
+        challenge-kind context."""
 
     # -- shared field helpers ----------------------------------------------
 
     def _decode(self, raw: bytes) -> dict[str, Any]:
         """Lenient JSON-object decode; failures chain into ``ProviderError``
-        with the verbatim body preserved (ADR-0040)."""
+        with the verbatim body preserved."""
         try:
             data = json.loads(raw.decode("utf-8", errors="replace").strip())
         except ValueError as exc:
@@ -327,8 +325,7 @@ class AntiCaptchaCompatAdapterBase(BaseAdapter):
         raise ProviderError(f"submit response lacks a usable taskId: {value!r}")
 
     def _soft_id(self, referral: bool | str) -> int | None:
-        """Trinary referral resolution for integer ``softId`` fields
-        (ADR-0072)."""
+        """Trinary referral resolution for integer ``softId`` fields."""
         if referral is True:
             return self.project_soft_id
         if referral is False:

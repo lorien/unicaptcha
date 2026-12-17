@@ -10,8 +10,8 @@ knowledge bases under the gitignored `var/vendor/` tree
 
 | Provider | Clone (`var/vendor/repo/`) | HEAD | Wire evidence rule |
 |---|---|---|---|
-| 2Captcha | `2captcha-python` | `b49b908` | SDK speaks the **legacy form API** (`in.php`/`res.php`); it cannot testify for the JSON API. Rule: live-docs verification (task 11, recorded in ADR-0076 §2Captcha table) + legacy-SDK option names where they pass through (`data`/`pagedata`/`action` corroborated). |
-| Anti-Captcha | `anticaptcha-python` | `ffda933` | SDK per-kind modules (`anticaptchaofficial/*.py`) build the JSON `task` dict directly — **primary source**. Text has no SDK module (docs-attested only, noted in ADR-0076). |
+| 2Captcha | `2captcha-python` | `b49b908` | SDK speaks the **legacy form API** (`in.php`/`res.php`); it cannot testify for the JSON API. Rule: live-docs verification (task 11) + legacy-SDK option names where they pass through (`data`/`pagedata`/`action` corroborated). |
+| Anti-Captcha | `anticaptcha-python` | `ffda933` | SDK per-kind modules (`anticaptchaofficial/*.py`) build the JSON `task` dict directly — **primary source**. Text has no SDK module (docs-attested only). |
 | CapMonster | `capmonster-python-captcha-solver` | `155ada4` | Pydantic `getTaskDict()` per request model + `examples/` — **primary source** (`requests/*.py`). |
 | Capsolver | `capsolver-python` | `8f2ffda` | SDK is dict-driven (no typed models); rule: live docs (`docs.capsolver.com` per-kind pages) + `check.py` task-type list. |
 
@@ -44,9 +44,9 @@ vendor network layers for all four providers.
 
 | Provider | Kind | Status | Evidence |
 |---|---|---|---|
-| twocaptcha | image, text, reCAPTCHA v2/v3, hCaptcha, FunCaptcha, GeeTest v3/v4, Turnstile | verified | Live-docs verification (task 11, ADR-0076); legacy SDK corroborates Turnstile `data`/`pagedata`/`action` option names (`examples/sync/turnstile_options.py`) |
+| twocaptcha | image, text, reCAPTCHA v2/v3, hCaptcha, FunCaptcha, GeeTest v3/v4, Turnstile | verified | Live-docs verification (task 11); legacy SDK corroborates Turnstile `data`/`pagedata`/`action` option names (`examples/sync/turnstile_options.py`) |
 | anti-captcha | image | verified | `anticaptchaofficial/imagecaptcha.py` (phrase/case/numeric/math/minLength/maxLength/comment/languagePool in task) |
-| anti-captcha | text | verified (docs-attested) | No SDK module; ADR-0076 pins `TextCaptchaTask` from live docs — SDK-silent surface |
+| anti-captcha | text | verified (docs-attested) | No SDK module; `TextCaptchaTask` is pinned from live docs — SDK-silent surface |
 | anti-captcha | reCAPTCHA v2 | verified | `recaptchav2proxyless.py` (`websiteURL`, `websiteKey`, `websiteSToken`, `recaptchaDataSValue`, `isInvisible`) |
 | anti-captcha | reCAPTCHA v3 | verified | `recaptchav3proxyless.py` (`minScore`, `pageAction`) |
 | anti-captcha | reCAPTCHA v2 Enterprise | verified | `recaptchav2enterpriseproxyless.py` (`enterprisePayload`) |
@@ -71,12 +71,12 @@ vendor network layers for all four providers.
 | capsolver | FunCaptcha | verified | `check.py` types; docs (`websitePublicKey`) |
 | capsolver | GeeTest v3 | verified | docs Geetest page (fetched 2026-08-28): `gt`, `challenge`, `geetestApiServerSubdomain` |
 | capsolver | GeeTest v4 | verified | docs Geetest page: `captchaId`, `riskType`, `geetestApiServerSubdomain` |
-| capsolver | Turnstile | verified | `AntiTurnstileTaskProxyLess` + `metadata {action, cdata}` (ADR-0076) |
+| capsolver | Turnstile | verified | `AntiTurnstileTaskProxyLess` + `metadata {action, cdata}` |
 
 ## Live-only items (no static evidence possible)
 
 - 2Captcha JSON-API rows rest solely on the task-11 live verification;
-  re-verify on any ADR-0076 amendment.
+  re-verify on any provider field-surface change.
 - Anti-Captcha `TextCaptchaTask`: docs-attested, SDK-silent — a live
   submit is the only stronger evidence.
 - Capsolver extra-field tolerance (e.g. our conditional `userAgent` on
